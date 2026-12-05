@@ -29,18 +29,21 @@ const isInitialSeed = Object.keys(prev).length === 0;
 const next = { ...prev };
 const curated = loadCurated();
 
-async function scanTop(region, filter, count) {
+async function scanTop(cfg) {
+  const { scanner: region, filter, topRefresh: count, sortBy = 'market_cap_basic' } = cfg;
+  const isCoin = region === 'coin';
+  const body = {
+    columns: isCoin ? ['base_currency', 'base_currency_logoid'] : ['name', 'logoid', 'subtype'],
+    sort: { sortBy, sortOrder: 'desc' },
+    range: [0, Math.min(count * 2, 1000)],
+  };
+  if (filter && filter.length) body.filter = filter;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(`https://scanner.tradingview.com/${region}/scan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
-        body: JSON.stringify({
-          filter,
-          columns: ['name', 'logoid', 'subtype'],
-          sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' },
-          range: [0, Math.min(count * 2, 1000)],
-        }),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(30000),
       });
       if (res.ok) return (await res.json()).data || [];
@@ -61,7 +64,8 @@ console.log(`Quarterly top-leader rebrand check (${isInitialSeed ? 'INITIAL SEED
 for (const [key, cfg] of Object.entries(MARKETS)) {
   if (!cfg.topRefresh) continue;
   const dirKey = cfg.dir || key;
-  const rows = await scanTop(cfg.scanner, cfg.filter, cfg.topRefresh);
+  const rows = await scanTop(cfg);
+  const seen = new Set();
   let picked = 0;
 
   for (const row of rows) {
@@ -69,9 +73,10 @@ for (const [key, cfg] of Object.entries(MARKETS)) {
     const [rawName, logoid, subtype] = row.d;
     if (!rawName || !logoid) continue;
     if (cfg.excludePreferred && subtype === 'preferred') continue;
-    let sym = rawName.toUpperCase().trim().replace(/[^A-Z0-9_.-]/g, '');
+    let sym = String(rawName).toUpperCase().trim().replace(/[^A-Z0-9_.-]/g, '');
     if (dirKey === 'hongkong') sym = sym.replace(/^0+/, '') || '0';
-    if (!sym) continue;
+    if (!sym || seen.has(sym)) continue;
+    seen.add(sym);
     picked++;
     tracked++;
 

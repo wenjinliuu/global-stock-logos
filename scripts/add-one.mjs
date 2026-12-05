@@ -38,14 +38,33 @@ if (!rawTicker) {
 async function lookupTradingView(market, exchange, symbol) {
   const cfg = MARKETS[market];
   if (!cfg) return null;
-  const exList = exchange
-    ? [exchange]
-    : market === 'us'
-      ? ['NASDAQ', 'NYSE', 'AMEX', 'OTC']
-      : cfg.exchanges || [];
-  const tickers = exList.map((ex) => `${ex}:${symbol}`);
-  if (!tickers.length) return null;
   try {
+    if (market === 'crypto') {
+      const res = await fetch('https://scanner.tradingview.com/coin/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
+        body: JSON.stringify({
+          filter: [{ left: 'base_currency', operation: 'equal', right: symbol }],
+          columns: ['base_currency', 'base_currency_logoid'],
+          sort: { sortBy: 'market_cap_calc', sortOrder: 'desc' },
+          range: [0, 5],
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) return null;
+      const j = await res.json();
+      const logoid = (j.data || []).map((r) => r.d?.[1]).find(Boolean);
+      if (!logoid) return null;
+      const svg = await fetchTradingViewSvg(logoid);
+      return svg ? { data: Buffer.from(svg, 'utf8'), ext: 'svg', source: 'tradingview' } : null;
+    }
+    const exList = exchange
+      ? [exchange]
+      : market === 'us'
+        ? ['NASDAQ', 'NYSE', 'AMEX', 'CBOE', 'OTC']
+        : cfg.exchanges || [];
+    const tickers = exList.map((ex) => `${ex}:${symbol}`);
+    if (!tickers.length) return null;
     const res = await fetch(`https://scanner.tradingview.com/${cfg.scanner}/scan`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'User-Agent': UA },

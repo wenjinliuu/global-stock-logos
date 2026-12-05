@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global Stock Logos · 全球上市股票矢量图标库</title>
-<meta name="description" content="覆盖美股（含 OTC ADR）、A股、港股、台股、日韩与欧洲 20 个核心市场的 36,800+ 纯矢量股票 SVG 图标库，支持实时中英文搜索、在线预览、免费下载与一键反馈。">
+<title>Global Stock Logos · 全球股票、ETF 与加密货币矢量图标库</title>
+<meta name="description" content="覆盖美股（含 OTC ADR）、A股、港台、日韩与欧洲 20 个核心股市、主流高流动性 ETF 与全量加密货币的纯矢量 SVG 图标库，支持实时中英文搜索、在线预览、免费下载与一键反馈。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M7 21l5-6 4 3 7-8' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='23' cy='10' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -123,7 +123,7 @@
   }
   .hero h1 {
     margin: 0;
-    font-size: clamp(24px, 3.2vw, 34px);
+    font-size: clamp(22px, 3.2vw, 34px);
     font-weight: 800; letter-spacing: -0.03em; line-height: 1.2;
   }
   .hero p {
@@ -564,7 +564,7 @@
 
 <main class="container">
   <section class="hero">
-    <h1 id="hero-title">全球上市股票矢量图标库</h1>
+    <h1 id="hero-title">全球股票 · ETF · 加密图标库</h1>
     <p id="hero-sub">覆盖美股（含 OTC ADR）、A 股、港台、日韩与欧洲 20 个核心市场 · 纯矢量 SVG · 双周自动同步 · 点开即下</p>
     <div class="search-wrap">
       <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -581,6 +581,8 @@
     <div class="tabs" id="market-tabs">
       <button type="button" class="tab active" data-scope="featured"><span class="tab-lbl">★ 精选高频</span> <span class="cnt" id="cnt-featured"></span></button>
       <button type="button" class="tab" data-scope="all"><span class="tab-lbl">全部</span> <span class="cnt" id="cnt-all"></span></button>
+      <button type="button" class="tab" data-scope="etf"><span class="tab-lbl">ETF</span> <span class="cnt" id="cnt-etf"></span></button>
+      <button type="button" class="tab" data-scope="crypto"><span class="tab-lbl">加密</span> <span class="cnt" id="cnt-crypto"></span></button>
       <button type="button" class="tab" data-scope="us"><span class="tab-lbl">美股</span> <span class="cnt" id="cnt-us"></span></button>
       <button type="button" class="tab" data-scope="china"><span class="tab-lbl">A股</span> <span class="cnt" id="cnt-china"></span></button>
       <button type="button" class="tab" data-scope="hongkong"><span class="tab-lbl">港股</span> <span class="cnt" id="cnt-hongkong"></span></button>
@@ -594,6 +596,9 @@
     <div class="right-controls">
       <select id="sector-filter" class="sel-box" aria-label="按板块筛选">
         <option value="">全部板块</option>
+      </select>
+      <select id="etf-cat-filter" class="sel-box" aria-label="按 ETF 分类筛选" style="display:none">
+        <option value="">全部 ETF 分类</option>
       </select>
       <div class="seg" id="seg-shape" title="切换图标预览形态">
         <button type="button" class="active" data-shape="square">
@@ -745,13 +750,33 @@ const MKT_LABELS = {
     us: '美股', us_otc: '美股OTC', china: 'A股', hongkong: '港股', taiwan: '台股', japan: '日股', korea: '韩股',
     uk: '英国', germany: '德国', france: '法国', netherlands: '荷兰', switzerland: '瑞士',
     denmark: '丹麦', finland: '芬兰', sweden: '瑞典', italy: '意大利', spain: '西班牙',
-    australia: '澳洲', singapore: '新加坡', canada: '加拿大', in: '印度',
+    australia: '澳洲', singapore: '新加坡', canada: '加拿大', in: '印度', crypto: '加密',
   },
   en: {
     us: 'US', us_otc: 'US OTC', china: 'China A', hongkong: 'HK', taiwan: 'Taiwan', japan: 'Japan', korea: 'Korea',
     uk: 'UK', germany: 'Germany', france: 'France', netherlands: 'Netherlands', switzerland: 'Switzerland',
     denmark: 'Denmark', finland: 'Finland', sweden: 'Sweden', italy: 'Italy', spain: 'Spain',
-    australia: 'Australia', singapore: 'Singapore', canada: 'Canada', in: 'India',
+    australia: 'Australia', singapore: 'Singapore', canada: 'Canada', in: 'India', crypto: 'Crypto',
+  },
+};
+
+const ETF_CAT_KEYS = ['broad', 'sector', 'bond', 'commodity', 'crypto_fx', 'leveraged'];
+const ETF_CAT_LABELS = {
+  zh: {
+    broad: '宽基与红利',
+    sector: '行业与主题',
+    bond: '债券与固收',
+    commodity: '大宗商品',
+    crypto_fx: '加密与外汇',
+    leveraged: '杠杆与反向',
+  },
+  en: {
+    broad: 'Broad & Dividend',
+    sector: 'Sector & Thematic',
+    bond: 'Fixed Income & Bonds',
+    commodity: 'Commodities',
+    crypto_fx: 'Crypto & FX',
+    leveraged: 'Leveraged & Inverse',
   },
 };
 
@@ -822,15 +847,15 @@ const SUBCAT_EN = {
 const I18N = {
   zh: {
     htmlLang: 'zh-CN',
-    pageTitle: 'Global Stock Logos · 全球上市股票矢量图标库',
+    pageTitle: 'Global Stock Logos · 全球股票、ETF 与加密货币矢量图标库',
     langSwitchLabel: 'EN',
     reqBtn: '申请补充 / 反馈',
     themeTitle: '切换浅色 / 深色主题',
     loadingNav: '加载中...',
-    navStats: (total, mkts) => `${total} 图标 · ${mkts} 市场`,
-    heroTitle: '全球上市股票矢量图标库',
-    heroSub: '覆盖美股（含 OTC ADR）、A 股、港台、日韩与欧洲 20 个核心市场 · 纯矢量 SVG · 双周自动同步 · 点开即下',
-    searchPh: '搜索股票代码、中文名或英文名 — 如 NVDA、300308、腾讯、台积电、ASML',
+    navStats: (total) => `${total} 图标 · 股票 / ETF / 加密`,
+    heroTitle: '全球股票 · ETF · 加密图标库',
+    heroSub: '覆盖全球 20 个核心股市、高流动性 ETF 与主流加密货币 · 纯矢量 SVG · 双周自动同步 · 点开即下',
+    searchPh: '搜索代码或名称 — 如 NVDA、300308、腾讯、QQQ、510300、BTC',
     clearAria: '清空',
     tryLabel: '试试搜：',
     quickChips: [
@@ -838,16 +863,17 @@ const I18N = {
       { q: '300308', label: '中际旭创 300308' },
       { q: '腾讯', label: '腾讯' },
       { q: '2330', label: '台积电 2330' },
-      { q: '茅台', label: '贵州茅台' },
-      { q: 'TCEHY', label: 'TCEHY' },
-      { q: 'ASML', label: 'ASML' },
-      { q: '光模块', label: '光模块' },
+      { q: 'QQQ', label: '纳指 QQQ' },
+      { q: '510300', label: '沪深300 510300' },
+      { q: 'BTC', label: '比特币 BTC' },
+      { q: 'ETH', label: '以太坊 ETH' },
     ],
     tabs: {
-      featured: '★ 精选高频', all: '全部', us: '美股', china: 'A股', hongkong: '港股',
+      featured: '★ 精选高频', all: '全部', etf: 'ETF', crypto: '加密', us: '美股', china: 'A股', hongkong: '港股',
       taiwan: '台股', japan: '日股', korea: '韩股', europe: '欧洲', other: '澳新加印',
     },
     allSectors: (n) => `全部板块 (${n})`,
+    allEtfCats: (n) => `全部 ETF 分类 (${n})`,
     shapeTitle: '切换图标预览形态',
     shapeSq: '方形',
     shapeRd: '圆形',
@@ -937,15 +963,15 @@ const I18N = {
   },
   en: {
     htmlLang: 'en',
-    pageTitle: 'Global Stock Logos · Vector SVG Stock Logo Catalog',
+    pageTitle: 'Global Stock Logos · Vector SVG Stock, ETF & Crypto Catalog',
     langSwitchLabel: '中文',
     reqBtn: 'Request / Feedback',
     themeTitle: 'Toggle light / dark theme',
     loadingNav: 'Loading...',
-    navStats: (total, mkts) => `${total} Logos · ${mkts} Markets`,
-    heroTitle: 'Global Stock Vector Logos',
-    heroSub: '36,800+ clean SVG stock logos across 20 major markets (US & OTC ADRs, APAC, Europe) · Biweekly auto-sync · Instant download',
-    searchPh: 'Search ticker or company — e.g. NVDA, 300308, Tencent, TSMC, ASML',
+    navStats: (total) => `${total} Logos · Stocks / ETF / Crypto`,
+    heroTitle: 'Global Stock, ETF & Crypto Logos',
+    heroSub: 'Clean vector SVG logos across 20 equity markets, high-liquidity ETFs & full crypto · Biweekly auto-sync · Instant download',
+    searchPh: 'Search ticker or name — e.g. NVDA, Tencent, QQQ, 510300, BTC, ETH',
     clearAria: 'Clear search',
     tryLabel: 'Try:',
     quickChips: [
@@ -953,16 +979,17 @@ const I18N = {
       { q: 'AAPL', label: 'Apple' },
       { q: '2330', label: 'TSMC 2330' },
       { q: 'Tencent', label: 'Tencent' },
-      { q: '300308', label: 'Innolight 300308' },
-      { q: 'TCEHY', label: 'TCEHY' },
-      { q: 'ASML', label: 'ASML' },
-      { q: 'Optics', label: 'Optics' },
+      { q: 'QQQ', label: 'QQQ' },
+      { q: 'SPY', label: 'SPY' },
+      { q: 'BTC', label: 'BTC' },
+      { q: 'ETH', label: 'ETH' },
     ],
     tabs: {
-      featured: '★ Featured', all: 'All', us: 'US', china: 'China', hongkong: 'HK',
+      featured: '★ Featured', all: 'All', etf: 'ETF', crypto: 'Crypto', us: 'US', china: 'China', hongkong: 'HK',
       taiwan: 'Taiwan', japan: 'Japan', korea: 'Korea', europe: 'Europe', other: 'APAC & CA',
     },
     allSectors: (n) => `All Sectors (${n})`,
+    allEtfCats: (n) => `All ETF Categories (${n})`,
     shapeTitle: 'Switch preview shape',
     shapeSq: 'Square',
     shapeRd: 'Circle',
@@ -1069,6 +1096,7 @@ let curatedSet = new Set();
 
 let scope = 'featured';
 let sector = '';
+let etfCatFilter = '';
 let query = '';
 let viewMode = 'grid';
 let shapeMode = 'square';
@@ -1076,6 +1104,8 @@ let currentList = [];
 let renderedCount = 0;
 let activeItem = null;
 let fbReasonKey = 'outdated';
+let etfRankMap = new Map();
+let cryptoRankMap = new Map();
 
 const $search = document.getElementById('search');
 const $clearQ = document.getElementById('btn-clear-q');
@@ -1083,6 +1113,7 @@ const $content = document.getElementById('content');
 const $resultInfo = document.getElementById('result-info');
 const $updatedInfo = document.getElementById('updated-info');
 const $sector = document.getElementById('sector-filter');
+const $etfCat = document.getElementById('etf-cat-filter');
 const $loadWrap = document.getElementById('load-more-wrap');
 const $loadBtn = document.getElementById('btn-load-more');
 const $toast = document.getElementById('toast');
@@ -1150,10 +1181,23 @@ function stdCode(it) {
   return `${it.exchange || it.market.toUpperCase()}:${it.symbol}`;
 }
 
+function etfCatLabel(key) {
+  if (!key) return '';
+  return ETF_CAT_LABELS[lang]?.[key] || key;
+}
+
+function itemTagText(it) {
+  if (it.asset === 'etf') return etfCatLabel(it.etfCat);
+  return catLabel(it.category);
+}
+
 function mktLabel(it) {
   const dict = MKT_LABELS[lang];
-  if (it.market === 'us' && it.exchange === 'OTC') return dict.us_otc;
-  return dict[it.market] || it.market.toUpperCase();
+  if (it.asset === 'crypto' || it.market === 'crypto') return dict.crypto;
+  const base = (it.market === 'us' && it.exchange === 'OTC')
+    ? dict.us_otc
+    : (dict[it.market] || it.market.toUpperCase());
+  return it.asset === 'etf' ? `${base} · ETF` : base;
 }
 
 function populateSectorOptions() {
@@ -1162,6 +1206,19 @@ function populateSectorOptions() {
   $sector.innerHTML = `<option value="">${esc(t().allSectors(layers.length))}</option>` +
     layers.map(l => `<option value="${esc(l)}">${esc(layerLabel(l))}</option>`).join('');
   $sector.value = prev;
+}
+
+function populateEtfCatOptions() {
+  const counts = meta?.countsByEtfCat || {};
+  const available = ETF_CAT_KEYS.filter(k => (counts[k] || 0) > 0);
+  const keys = available.length ? available : ETF_CAT_KEYS;
+  const prev = etfCatFilter;
+  $etfCat.innerHTML = `<option value="">${esc(t().allEtfCats(keys.length))}</option>` +
+    keys.map(k => {
+      const cnt = counts[k] ? ` (${counts[k]})` : '';
+      return `<option value="${k}">${esc(etfCatLabel(k) + cnt)}</option>`;
+    }).join('');
+  $etfCat.value = prev;
 }
 
 function renderFbChips() {
@@ -1215,6 +1272,7 @@ function applyLanguage() {
   }
 
   if (featuredItems.length) populateSectorOptions();
+  if (meta) populateEtfCatOptions();
 
   // Detail modal static labels
   document.getElementById('lbl-prev-sq').textContent = L.prevSq;
@@ -1281,15 +1339,33 @@ function computeList() {
   let pool;
 
   if (q) {
-    // When searching: search across ALL 36k items once loaded (or featured while catalog.tsv is streaming)
+    // When searching: search across ALL items once loaded (or featured while catalog.tsv is streaming)
     pool = allLoaded ? allItems : featuredItems;
-    if (scope !== 'all' && scope !== 'featured') {
+    if (scope === 'etf') {
+      pool = pool.filter(it => it.asset === 'etf' && (!etfCatFilter || it.etfCat === etfCatFilter));
+    } else if (scope === 'crypto') {
+      pool = pool.filter(it => it.asset === 'crypto');
+    } else if (scope !== 'all' && scope !== 'featured') {
       pool = pool.filter(it => matchScope(it, scope));
     } else if (scope === 'featured' && sector) {
       pool = featuredItems.filter(it => it.layer === sector);
     }
   } else if (scope === 'featured') {
     pool = sector ? featuredItems.filter(it => it.layer === sector) : featuredItems;
+  } else if (scope === 'etf') {
+    pool = (allLoaded ? allItems : []).filter(it => it.asset === 'etf' && (!etfCatFilter || it.etfCat === etfCatFilter));
+    return pool.slice().sort((a, b) => {
+      const ra = etfRankMap.get(`${a.market}/${a.symbol}`) ?? 99999;
+      const rb = etfRankMap.get(`${b.market}/${b.symbol}`) ?? 99999;
+      return ra - rb || a.symbol.localeCompare(b.symbol);
+    });
+  } else if (scope === 'crypto') {
+    pool = (allLoaded ? allItems : []).filter(it => it.asset === 'crypto');
+    return pool.slice().sort((a, b) => {
+      const ra = cryptoRankMap.get(`${a.market}/${a.symbol}`) ?? 99999;
+      const rb = cryptoRankMap.get(`${b.market}/${b.symbol}`) ?? 99999;
+      return ra - rb || a.symbol.localeCompare(b.symbol);
+    });
   } else {
     pool = allLoaded ? allItems : featuredItems;
     if (scope !== 'all') pool = pool.filter(it => matchScope(it, scope));
@@ -1306,6 +1382,9 @@ function computeList() {
     const enL = (it.en || '').toLowerCase();
     const catL = (it.category || '').toLowerCase();
     const catEnL = (it.categoryEn || '').toLowerCase();
+    const etfZhL = it.etfCat ? (ETF_CAT_LABELS.zh[it.etfCat] || '').toLowerCase() : '';
+    const etfEnL = it.etfCat ? (ETF_CAT_LABELS.en[it.etfCat] || '').toLowerCase() : '';
+    const assetL = (it.asset || '').toLowerCase();
 
     let score = 0;
     if (symL === q || codeL === q) score = 1000;
@@ -1314,11 +1393,15 @@ function computeList() {
     else if (zhL.includes(q)) score = 600;
     else if (enL.startsWith(q)) score = 500;
     else if (enL.includes(q)) score = 350;
-    else if (catL.includes(q) || catEnL.includes(q)) score = 300;
+    else if (catL.includes(q) || catEnL.includes(q) || etfZhL.includes(q) || etfEnL.includes(q)) score = 300;
+    else if (assetL === q) score = 260;
     else if (codeL.includes(q)) score = 250;
     else continue;
 
-    if (it.featuredId) score += 120; // boost high-frequency leaders above obscure tickers
+    const k = `${it.market}/${it.symbol}`;
+    if (it.featuredId) score += 120;
+    if (etfRankMap.has(k)) score += Math.max(20, 100 - etfRankMap.get(k));
+    if (cryptoRankMap.has(k)) score += Math.max(20, 110 - cryptoRankMap.get(k));
     if (it.market === 'us' && it.exchange === 'OTC') score -= 30;
     scored.push([score, it]);
   }
@@ -1337,9 +1420,10 @@ function cardHtml(it, idx) {
   const path = logoRelPath(it);
   const rawUrl = RAW_BASE + path;
   const primary = lang === 'en' ? (it.en || it.zh || it.symbol) : (it.zh || it.en || it.symbol);
+  const subTag = itemTagText(it);
   const secondary = lang === 'en'
-    ? ((it.zh && it.zh !== it.en) ? it.zh : catLabel(it.category))
-    : (it.zh ? (it.en || '') : catLabel(it.category));
+    ? ((it.zh && it.zh !== it.en) ? it.zh : subTag)
+    : (it.zh ? (it.en || subTag) : subTag);
   const badgeRight = it.curated ? `<span class="cur-dot">${esc(L.curatedBadge)}</span>` : '';
   return `<article class="card" data-idx="${idx}">
     <div class="card-top">
@@ -1373,7 +1457,7 @@ function tableRowHtml(it, idx) {
   const path = logoRelPath(it);
   const no = it.featuredId ? `#${String(it.featuredId).padStart(3, '0')}` : `${idx + 1}`;
   const rawUrl = RAW_BASE + path;
-  const cat = catLabel(it.category);
+  const cat = itemTagText(it);
   return `<tr data-idx="${idx}">
     <td class="t-no">${no}</td>
     <td class="t-prev">
@@ -1404,6 +1488,7 @@ function render(reset = true) {
   }
 
   $sector.style.display = (scope === 'featured' && !query.trim()) ? '' : 'none';
+  $etfCat.style.display = (scope === 'etf') ? '' : 'none';
   $clearQ.classList.toggle('show', query.length > 0);
 
   const total = currentList.length;
@@ -1498,11 +1583,12 @@ function openDetail(it, focusFeedback = false) {
     : (it.zh && it.en && it.en !== it.zh ? it.en : '');
 
   document.getElementById('m-title').textContent = mainTitle;
+  const tagTxt = itemTagText(it);
   document.getElementById('m-sub').innerHTML = [
     `<span><code>${esc(code)}</code></span>`,
     altName ? `<span>· ${esc(altName)}</span>` : '',
     `<span class="mkt-pill">${esc(mktLabel(it))}</span>`,
-    it.category ? `<span class="mkt-pill">${esc(catLabel(it.category))}</span>` : '',
+    tagTxt ? `<span class="mkt-pill">${esc(tagTxt)}</span>` : '',
     it.curated ? `<span class="cur-dot">${esc(L.curatedLocked)}</span>` : '',
   ].filter(Boolean).join('');
 
@@ -1655,6 +1741,7 @@ document.getElementById('market-tabs').addEventListener('click', (e) => {
 });
 
 $sector.addEventListener('change', () => { sector = $sector.value; render(true); });
+$etfCat.addEventListener('change', () => { etfCatFilter = $etfCat.value; render(true); });
 
 document.getElementById('seg-shape').addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-shape]');
@@ -1716,13 +1803,15 @@ async function init() {
     meta = await mRes.json();
     const rawFeatured = await fRes.json();
     curatedSet = new Set((meta.curated || []).map(p => p.replace(/\.(svg|png)$/i, '')));
+    etfRankMap = new Map((meta.etfOrder || []).map((k, i) => [k, i]));
+    cryptoRankMap = new Map((meta.cryptoOrder || []).map((k, i) => [k, i]));
 
     featuredItems = rawFeatured
       .filter(it => it.ext) // show companies with logos in gallery
       .map(it => {
         const layer = (it.category || '').split('·')[0].trim();
         const exch = (it.code || '').includes(':') ? it.code.split(':')[0] : it.market.toUpperCase();
-        return { ...it, featuredId: it.id, layer, exchange: exch, categoryEn: catToEn(it.category) };
+        return { ...it, featuredId: it.id, layer, exchange: exch, asset: 'stock', etfCat: '', categoryEn: catToEn(it.category) };
       });
 
     // Populate header & tab counters
@@ -1730,6 +1819,9 @@ async function init() {
     $updatedInfo.textContent = t().updatedAt(meta.updatedAt);
     document.getElementById('cnt-featured').textContent = featuredItems.length;
     document.getElementById('cnt-all').textContent = meta.total.toLocaleString();
+    const ca = meta.countsByAsset || {};
+    if (ca.etf != null) document.getElementById('cnt-etf').textContent = ca.etf.toLocaleString();
+    if (ca.crypto != null) document.getElementById('cnt-crypto').textContent = ca.crypto.toLocaleString();
     const c = meta.countsByMarket || {};
     for (const m of ['us', 'china', 'hongkong', 'taiwan', 'japan', 'korea']) {
       const el = document.getElementById(`cnt-${m}`);
@@ -1741,9 +1833,10 @@ async function init() {
     document.getElementById('cnt-other').textContent = othSum.toLocaleString();
 
     populateSectorOptions();
+    populateEtfCatOptions();
     render(true);
 
-    // Load full 36k catalog.tsv in background
+    // Load full catalog.tsv in background
     const tsvRes = await fetch('data/catalog.tsv');
     const text = await tsvRes.text();
     const featByKey = new Map(featuredItems.map(it => [`${it.market}/${it.symbol}`, it]));
@@ -1752,7 +1845,7 @@ async function init() {
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i];
       if (!line) continue;
-      const [market, symbol, ext, exchange, zh, en] = line.split('\t');
+      const [market, symbol, ext, exchange, zh, en, asset, etfCat] = line.split('\t');
       if (!market || !symbol) continue;
       const k = `${market}/${symbol}`;
       const feat = featByKey.get(k);
@@ -1763,6 +1856,8 @@ async function init() {
         exchange: exchange || '',
         zh: zh || feat?.zh || '',
         en: en || feat?.en || '',
+        asset: asset || (market === 'crypto' ? 'crypto' : 'stock'),
+        etfCat: etfCat || '',
         code: feat?.code || `${exchange || market.toUpperCase()}:${symbol}`,
         category: feat?.category || '',
         categoryEn: feat?.categoryEn || '',

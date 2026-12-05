@@ -17,7 +17,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { MARKETS, toYahooTicker } from './markets.mjs';
+import { MARKETS, toYahooTicker, isSingleStockLeveragedEtf } from './markets.mjs';
 import { loadCurated, isCurated } from './curated.mjs';
 import { UA, fetchTradingViewSvg, fetchLogoApiSvg, fetchFmpPng } from './svg-utils.mjs';
 
@@ -53,16 +53,21 @@ function dirBytes(dir) {
   return total;
 }
 
-async function tvScan(region, filter, limit) {
+async function tvScan(cfg) {
+  const { scanner: region, filter, limit, sortBy = 'market_cap_basic' } = cfg;
+  const isCoin = region === 'coin';
+  const columns = isCoin
+    ? ['base_currency', 'base_currency_logoid', 'exchange', 'description']
+    : ['name', 'logoid', 'exchange', 'subtype', 'description'];
   const rows = [];
   for (let start = 0; start < limit; start += PAGE) {
     const end = Math.min(start + PAGE, limit);
     const body = {
-      filter,
-      columns: ['name', 'logoid', 'exchange', 'subtype'],
-      sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' },
+      columns,
+      sort: { sortBy, sortOrder: 'desc' },
       range: [start, end],
     };
+    if (filter && filter.length) body.filter = filter;
     let ok = false;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -77,13 +82,29 @@ async function tvScan(region, filter, limit) {
           const batch = data.data || [];
           rows.push(...batch);
           ok = true;
-          if (batch.length < end - start) return rows;
+          if (batch.length < end - start) break;
           break;
         }
       } catch {}
       await sleep(1500 * (attempt + 1));
     }
-    if (!ok) return rows;
+    if (!ok || rows.length < end) break;
+  }
+
+  // Also fetch pinned high-importance tickers (e.g. flagship ETFs whose AUM may fluctuate below rank cutoff)
+  if (cfg.pinnedTickers?.length) {
+    try {
+      const res = await fetch(`https://scanner.tradingview.com/${region}/scan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
+        body: JSON.stringify({ symbols: { tickers: cfg.pinnedTickers }, columns }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (res.ok) {
+        const pinned = (await res.json()).data || [];
+        rows.push(...pinned);
+      }
+    } catch {}
   }
   return rows;
 }
@@ -197,7 +218,7 @@ for (const key of selectedKeys) {
   const mdir = path.join(LOGOS_DIR, dirKey);
   if (!dryRun) fs.mkdirSync(mdir, { recursive: true });
 
-  const rows = await tvScan(cfg.scanner, cfg.filter, cfg.limit);
+  const rows = await tvScan(cfg);
 
   // Health assertion: never silently pretend everything is fine if upstream returned 0 / truncated data!
   if (cfg.minExpected && rows.length < cfg.minExpected) {
@@ -210,15 +231,29 @@ for (const key of selectedKeys) {
   const seen = new Set();
   const missingTv = [];
   const missingNoLogoid = [];
+  const isCoin = cfg.scanner === 'coin';
+  const pinnedSet = new Set((cfg.pinnedTickers || []).map((t) => {
+    let s = t.split(':').pop().toUpperCase().trim().replace(/[^A-Z0-9_.-]/g, '');
+    if (dirKey === 'hongkong') s = s.replace(/^0+/, '') || '0';
+    return s;
+  }));
+  let accepted = 0;
 
   for (const row of rows) {
-    const [rawName, logoid, _exch, subtype] = row.d;
+    const rawName = row.d[0];
+    const logoid = row.d[1];
+    const subtype = isCoin ? null : row.d[3];
+    const desc = isCoin ? row.d[3] : row.d[4];
     if (!rawName) continue;
     if (cfg.excludePreferred && subtype === 'preferred') continue;
-    let sym = rawName.toUpperCase().trim().replace(/[^A-Z0-9_.-]/g, '');
+    let sym = String(rawName).toUpperCase().trim().replace(/[^A-Z0-9_.-]/g, '');
     if (dirKey === 'hongkong') sym = sym.replace(/^0+/, '') || '0';
-    if (!sym || seen.has(sym)) continue;
+    if (!sym || sym.startsWith('.') || sym.length > 24 || seen.has(sym)) continue;
+    if (cfg.dedupeHkCounter && /^(8\d{4}|9\d{3})$/.test(sym) && !pinnedSet.has(sym)) continue;
+    if (cfg.excludeSingleStockLev && isSingleStockLeveragedEtf(sym, desc)) continue;
+    if (cfg.targetCap && accepted >= cfg.targetCap && !pinnedSet.has(sym)) continue;
     seen.add(sym);
+    accepted++;
     if (hasLocal(mdir, sym) || isCurated(curated, dirKey, sym)) continue;
     if (logoid) missingTv.push({ sym, logoid });
     else if (cfg.fallbackSources) missingNoLogoid.push(sym);

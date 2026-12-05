@@ -1,9 +1,9 @@
 {
   "name": "global-stock-logos",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
-  "description": "Clean SVG stock logo collection and static web catalog for 20 core global equity markets via GitHub Raw & GitHub Pages.",
+  "description": "Clean SVG logo collection and bilingual web catalog covering 20 global equity markets, high-liquidity ETFs, and cryptocurrencies via GitHub Raw & GitHub Pages.",
   "engines": {
     "node": ">=20"
   },
