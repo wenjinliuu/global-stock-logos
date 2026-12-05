@@ -1,0 +1,71 @@
+name: Sync Stock Logos
+
+on:
+  schedule:
+    # Twice a month: 1st and 15th at 03:00 UTC (11:00 Beijing Time)
+    - cron: '0 3 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      ticker:
+        description: 'Optional single ticker to add/update (e.g. us:CRWV, NASDAQ:NVDA, 300308.SZ). Leave blank for full biweekly sync.'
+        required: false
+        default: ''
+      markets:
+        description: 'Optional comma-separated markets (e.g. us,china,hongkong). Ignored when ticker is set.'
+        required: false
+        default: ''
+      force:
+        description: 'Overwrite existing logo when ticker is set'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-logos
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Add single ticker
+        if: ${{ inputs.ticker != '' }}
+        env:
+          TICKER: ${{ inputs.ticker }}
+          FORCE_FLAG: ${{ inputs.force && '--force' || '' }}
+        run: node scripts/add-one.mjs "$TICKER" $FORCE_FLAG
+
+      - name: Biweekly incremental sync
+        if: ${{ inputs.ticker == '' }}
+        env:
+          MARKETS_ARG: ${{ inputs.markets }}
+        run: |
+          if [ -n "$MARKETS_ARG" ]; then
+            node scripts/sync-logos.mjs --markets "$MARKETS_ARG"
+          else
+            node scripts/sync-logos.mjs
+          fi
+
+      - name: Validate SVGs and size budget
+        run: npm run check
+
+      - name: Commit new logos
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(logos): sync new listings"
+          file_pattern: "logos"
