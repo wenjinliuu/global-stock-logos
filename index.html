@@ -112,6 +112,7 @@
   .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .nav-btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
   .icon-btn { width: 34px; padding: 0; justify-content: center; }
+  .lang-btn { min-width: 42px; padding: 0 9px; justify-content: center; letter-spacing: 0.01em; }
 
   .container { max-width: 1360px; margin: 0 auto; padding: 0 20px; }
 
@@ -126,7 +127,7 @@
     font-weight: 800; letter-spacing: -0.03em; line-height: 1.2;
   }
   .hero p {
-    margin: 9px auto 0; max-width: 820px;
+    margin: 9px auto 0; max-width: 880px;
     color: var(--muted); font-size: 14px;
   }
   .search-wrap {
@@ -509,6 +510,9 @@
   footer a:hover { color: var(--accent); }
 
   @media (max-width: 680px) {
+    .nav-inner { padding: 0 14px; }
+    .nav-actions { gap: 6px; }
+    .brand { font-size: 14.5px; gap: 8px; }
     .brand-pill { display: none; }
     .hero { padding: 22px 0 16px; }
     .search-box { height: 46px; font-size: 14px; padding: 0 38px 0 40px; }
@@ -544,12 +548,13 @@
     <div class="nav-actions">
       <button type="button" class="nav-btn primary" id="btn-request-open">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-        <span class="hide-sm">申请补充 / 反馈</span>
+        <span class="hide-sm" id="lbl-req-btn">申请补充 / 反馈</span>
       </button>
+      <button type="button" class="nav-btn lang-btn" id="btn-lang" title="Switch language / 切换中英文" aria-label="Switch language">EN</button>
       <button type="button" class="nav-btn icon-btn" id="btn-theme" title="切换浅色 / 深色主题" aria-label="切换主题">
         <svg id="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
-      <a class="nav-btn" href="https://github.com/wenjinliuu/global-stock-logos" target="_blank" rel="noopener">
+      <a class="nav-btn" id="nav-gh-link" href="https://github.com/wenjinliuu/global-stock-logos" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
         <span class="hide-sm">GitHub</span>
       </a>
@@ -559,8 +564,8 @@
 
 <main class="container">
   <section class="hero">
-    <h1>全球上市股票矢量图标库</h1>
-    <p>覆盖美股（含 OTC ADR）、A 股、港台、日韩与欧洲 20 个核心市场 · 纯矢量 SVG · 双周自动同步 · 点开即下</p>
+    <h1 id="hero-title">全球上市股票矢量图标库</h1>
+    <p id="hero-sub">覆盖美股（含 OTC ADR）、A 股、港台、日韩与欧洲 20 个核心市场 · 纯矢量 SVG · 双周自动同步 · 点开即下</p>
     <div class="search-wrap">
       <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input id="search" class="search-box" type="search" autocomplete="off" placeholder="搜索股票代码、中文名或英文名 — 如 NVDA、300308、腾讯、台积电、ASML">
@@ -569,31 +574,21 @@
         <span class="kbd" id="kbd-hint">/</span>
       </div>
     </div>
-    <div class="quick-chips">
-      <span class="quick-label">试试搜：</span>
-      <button type="button" class="chip" data-q="NVDA">英伟达 NVDA</button>
-      <button type="button" class="chip" data-q="300308">中际旭创 300308</button>
-      <button type="button" class="chip" data-q="腾讯">腾讯</button>
-      <button type="button" class="chip" data-q="2330">台积电 2330</button>
-      <button type="button" class="chip" data-q="茅台">贵州茅台</button>
-      <button type="button" class="chip" data-q="TCEHY">TCEHY</button>
-      <button type="button" class="chip" data-q="ASML">ASML</button>
-      <button type="button" class="chip" data-q="光模块">光模块</button>
-    </div>
+    <div class="quick-chips" id="quick-chips"></div>
   </section>
 
   <section class="controls">
     <div class="tabs" id="market-tabs">
-      <button type="button" class="tab active" data-scope="featured">★ 精选高频 <span class="cnt" id="cnt-featured"></span></button>
-      <button type="button" class="tab" data-scope="all">全部 <span class="cnt" id="cnt-all"></span></button>
-      <button type="button" class="tab" data-scope="us">美股 <span class="cnt" id="cnt-us"></span></button>
-      <button type="button" class="tab" data-scope="china">A股 <span class="cnt" id="cnt-china"></span></button>
-      <button type="button" class="tab" data-scope="hongkong">港股 <span class="cnt" id="cnt-hongkong"></span></button>
-      <button type="button" class="tab" data-scope="taiwan">台股 <span class="cnt" id="cnt-taiwan"></span></button>
-      <button type="button" class="tab" data-scope="japan">日股 <span class="cnt" id="cnt-japan"></span></button>
-      <button type="button" class="tab" data-scope="korea">韩股 <span class="cnt" id="cnt-korea"></span></button>
-      <button type="button" class="tab" data-scope="europe">欧洲 <span class="cnt" id="cnt-europe"></span></button>
-      <button type="button" class="tab" data-scope="other">澳新加印 <span class="cnt" id="cnt-other"></span></button>
+      <button type="button" class="tab active" data-scope="featured"><span class="tab-lbl">★ 精选高频</span> <span class="cnt" id="cnt-featured"></span></button>
+      <button type="button" class="tab" data-scope="all"><span class="tab-lbl">全部</span> <span class="cnt" id="cnt-all"></span></button>
+      <button type="button" class="tab" data-scope="us"><span class="tab-lbl">美股</span> <span class="cnt" id="cnt-us"></span></button>
+      <button type="button" class="tab" data-scope="china"><span class="tab-lbl">A股</span> <span class="cnt" id="cnt-china"></span></button>
+      <button type="button" class="tab" data-scope="hongkong"><span class="tab-lbl">港股</span> <span class="cnt" id="cnt-hongkong"></span></button>
+      <button type="button" class="tab" data-scope="taiwan"><span class="tab-lbl">台股</span> <span class="cnt" id="cnt-taiwan"></span></button>
+      <button type="button" class="tab" data-scope="japan"><span class="tab-lbl">日股</span> <span class="cnt" id="cnt-japan"></span></button>
+      <button type="button" class="tab" data-scope="korea"><span class="tab-lbl">韩股</span> <span class="cnt" id="cnt-korea"></span></button>
+      <button type="button" class="tab" data-scope="europe"><span class="tab-lbl">欧洲</span> <span class="cnt" id="cnt-europe"></span></button>
+      <button type="button" class="tab" data-scope="other"><span class="tab-lbl">澳新加印</span> <span class="cnt" id="cnt-other"></span></button>
     </div>
 
     <div class="right-controls">
@@ -603,16 +598,16 @@
       <div class="seg" id="seg-shape" title="切换图标预览形态">
         <button type="button" class="active" data-shape="square">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2.6"/></svg>
-          方形
+          <span id="lbl-shape-sq">方形</span>
         </button>
         <button type="button" data-shape="circle">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.8"/></svg>
-          圆形
+          <span id="lbl-shape-rd">圆形</span>
         </button>
       </div>
       <div class="seg" id="seg-view" title="切换展示视图">
-        <button type="button" class="active" data-view="grid">网格</button>
-        <button type="button" data-view="table">表格</button>
+        <button type="button" class="active" data-view="grid" id="lbl-view-grid">网格</button>
+        <button type="button" data-view="table" id="lbl-view-table">表格</button>
       </div>
     </div>
   </section>
@@ -629,11 +624,11 @@
 </main>
 
 <footer>
-  <div>图中公司徽标与商标归各自权利人所有，仅用于图表、研报与产品界面中的公司识别，不代表官方背书或关联。</div>
+  <div id="footer-disclaimer">图中公司徽标与商标归各自权利人所有，仅用于图表、研报与产品界面中的公司识别，不代表官方背书或关联。</div>
   <div style="margin-top:6px">
-    <a href="https://github.com/wenjinliuu/global-stock-logos" target="_blank" rel="noopener">GitHub 仓库</a>
+    <a id="footer-repo" href="https://github.com/wenjinliuu/global-stock-logos" target="_blank" rel="noopener">GitHub 仓库</a>
     &nbsp;·&nbsp;
-    <a href="https://github.com/wenjinliuu/global-stock-logos/issues/new" target="_blank" rel="noopener">纠错 / 撤下 / 申请补充</a>
+    <a id="footer-issue" href="https://github.com/wenjinliuu/global-stock-logos/issues/new" target="_blank" rel="noopener">纠错 / 撤下 / 申请补充</a>
   </div>
 </footer>
 
@@ -651,21 +646,21 @@
       <div class="m-stage">
         <div class="m-tile">
           <div class="m-sq"><img id="m-img-sq" alt=""></div>
-          <span class="m-tile-lbl">原版方形</span>
+          <span class="m-tile-lbl" id="lbl-prev-sq">原版方形</span>
         </div>
         <div class="m-tile">
           <div class="m-rd"><img id="m-img-rd" alt=""></div>
-          <span class="m-tile-lbl">圆形裁切预览</span>
+          <span class="m-tile-lbl" id="lbl-prev-rd">圆形裁切预览</span>
         </div>
       </div>
 
       <div class="m-meta-bar">
-        <span>仓库路径：<code id="m-path">logos/us/NVDA.svg</code></span>
+        <span><span id="lbl-repo-path">仓库路径：</span><code id="m-path">logos/us/NVDA.svg</code></span>
         <span id="m-size">体积：测算中...</span>
       </div>
 
       <div>
-        <div class="sec-lbl">直接下载</div>
+        <div class="sec-lbl" id="lbl-sec-dl">直接下载</div>
         <div class="dl-row">
           <a id="m-dl-orig" class="btn primary" download>↓ 下载 SVG 原文件</a>
           <button type="button" id="m-dl-png-sq" class="btn">↓ 方形 PNG (512px)</button>
@@ -674,7 +669,7 @@
       </div>
 
       <div>
-        <div class="sec-lbl">仓库直链与代码片段</div>
+        <div class="sec-lbl" id="lbl-sec-urls">仓库直链与代码片段</div>
         <div class="url-list">
           <div class="url-row">
             <span class="url-tag">Raw</span>
@@ -695,14 +690,8 @@
       </div>
 
       <div class="fb-box">
-        <div class="sec-lbl">发现问题？反馈或申请替换此图标</div>
-        <div class="fb-chips" id="fb-chips">
-          <button type="button" class="fb-chip active" data-reason="图标过时 / 已有新版官方标">图标过时/旧标</button>
-          <button type="button" class="fb-chip" data-reason="模糊 / 显示异常">模糊/显示异常</button>
-          <button type="button" class="fb-chip" data-reason="圆形裁切切角 / 留白不佳">圆裁切角/留白不佳</button>
-          <button type="button" class="fb-chip" data-reason="公司匹配错误">标错公司</button>
-          <button type="button" class="fb-chip" data-reason="版权 / 商标移除申请">版权/撤下申请</button>
-        </div>
+        <div class="sec-lbl" id="lbl-sec-fb">发现问题？反馈或申请替换此图标</div>
+        <div class="fb-chips" id="fb-chips"></div>
         <input id="fb-note" class="fb-input" placeholder="可选：写一句修改建议，或贴一个官网 / 维基高清 SVG 链接...">
         <div class="fb-acts">
           <a id="fb-gh-link" class="btn primary" target="_blank" rel="noopener">前往 GitHub 提交 Issue ↗</a>
@@ -718,18 +707,18 @@
   <div class="modal" style="max-width:520px">
     <div class="m-head">
       <div>
-        <h2 class="m-title">申请补充图标 / 提交建议</h2>
-        <div class="m-sub">填写公司代码或名称，一键跳转到 GitHub 仓库提 Issue 记录</div>
+        <h2 class="m-title" id="lbl-req-title">申请补充图标 / 提交建议</h2>
+        <div class="m-sub" id="lbl-req-sub">填写公司代码或名称，一键跳转到 GitHub 仓库提 Issue 记录</div>
       </div>
       <button type="button" class="m-close" id="req-close" aria-label="关闭">×</button>
     </div>
     <div class="m-body">
       <div>
-        <div class="sec-lbl">公司代码与名称</div>
+        <div class="sec-lbl" id="lbl-req-ticker">公司代码与名称</div>
         <input id="req-ticker" class="fb-input" placeholder="例如：NASDAQ:CRWV / 688836.SH 宇树科技">
       </div>
       <div>
-        <div class="sec-lbl">问题类型或建议（可选）</div>
+        <div class="sec-lbl" id="lbl-req-note">问题类型或建议（可选）</div>
         <textarea id="req-note" class="fb-area" rows="3" placeholder="例如：新上市暂未收录；如果手头有官网 / Wikimedia SVG 链接也可以直接贴在这里..."></textarea>
       </div>
       <div class="fb-acts">
@@ -750,13 +739,328 @@ const PAGE_SIZE = 96;
 
 const EUROPE_MKTS = new Set(['uk', 'germany', 'france', 'netherlands', 'switzerland', 'denmark', 'finland', 'sweden', 'italy', 'spain']);
 const OTHER_MKTS = new Set(['australia', 'singapore', 'canada', 'in']);
-const MKT_ZH = {
-  us: '美股', china: 'A股', hongkong: '港股', taiwan: '台股', japan: '日股', korea: '韩股',
-  uk: '英国', germany: '德国', france: '法国', netherlands: '荷兰', switzerland: '瑞士',
-  denmark: '丹麦', finland: '芬兰', sweden: '瑞典', italy: '意大利', spain: '西班牙',
-  australia: '澳洲', singapore: '新加坡', canada: '加拿大', in: '印度',
+
+const MKT_LABELS = {
+  zh: {
+    us: '美股', us_otc: '美股OTC', china: 'A股', hongkong: '港股', taiwan: '台股', japan: '日股', korea: '韩股',
+    uk: '英国', germany: '德国', france: '法国', netherlands: '荷兰', switzerland: '瑞士',
+    denmark: '丹麦', finland: '芬兰', sweden: '瑞典', italy: '意大利', spain: '西班牙',
+    australia: '澳洲', singapore: '新加坡', canada: '加拿大', in: '印度',
+  },
+  en: {
+    us: 'US', us_otc: 'US OTC', china: 'China A', hongkong: 'HK', taiwan: 'Taiwan', japan: 'Japan', korea: 'Korea',
+    uk: 'UK', germany: 'Germany', france: 'France', netherlands: 'Netherlands', switzerland: 'Switzerland',
+    denmark: 'Denmark', finland: 'Finland', sweden: 'Sweden', italy: 'Italy', spain: 'Spain',
+    australia: 'Australia', singapore: 'Singapore', canada: 'Canada', in: 'India',
+  },
 };
 
+const LAYER_EN = {
+  '芯片': 'Semiconductors',
+  '应用与端侧': 'Apps & Edge',
+  '模型与云': 'Models & Cloud',
+  '全球大票': 'Global Leaders',
+  '网络与光': 'Networking & Optics',
+  '算力租赁': 'Compute Cloud',
+  '服务器与数据中心': 'Servers & Data Centers',
+  '能源': 'Energy & Power',
+  '原材料': 'Materials',
+  '医疗健康': 'Healthcare',
+  '投行机构': 'Investment Banks',
+};
+
+const SUBCAT_EN = {
+  'GPU/加速器': 'GPU & Accelerators',
+  '端侧/机器人': 'Edge & Robotics',
+  '云厂商': 'Cloud Hyperscalers',
+  '晶圆代工': 'Foundry',
+  '定制ASIC': 'Custom ASIC',
+  '设备/材料': 'Equipment & Materials',
+  '中概云': 'China Cloud',
+  'A股龙头': 'China A Leaders',
+  '光模块': 'Optical Transceivers',
+  '港股龙头': 'HK Leaders',
+  '存储': 'Memory & Storage',
+  '互联网': 'Internet',
+  'AI软件': 'AI Software',
+  '前沿大模型': 'Frontier Models',
+  '中国大模型': 'China Foundation Models',
+  'GPU/算力云': 'GPU Neocloud',
+  'CPU': 'CPU',
+  '封装测试': 'OSAT & Packaging',
+  '设计软件': 'EDA & IP',
+  '交换/连接': 'Switching & Interconnect',
+  'AI服务器': 'AI Servers',
+  'PCB/覆铜板': 'PCB & CCL',
+  '电力/散热': 'Power & Cooling',
+  '数据中心/IDC': 'Data Centers / IDC',
+  '发电': 'Power Generation',
+  '电网设备': 'Grid Equipment',
+  '核能/铀': 'Nuclear & Uranium',
+  '燃料电池': 'Fuel Cells',
+  '储能': 'Energy Storage',
+  '铜/稀土': 'Copper & Rare Earths',
+  'AI制药': 'AI Pharma',
+  'mRNA/肿瘤疫苗': 'mRNA & Oncology',
+  '大药企': 'Big Pharma',
+  '医疗器械/AI诊断': 'MedTech & Diagnostics',
+  '金融': 'Financials',
+  '消费': 'Consumer',
+  '医疗': 'Healthcare',
+  '能源': 'Energy',
+  '工业': 'Industrials',
+  '军工': 'Defense',
+  '加密': 'Crypto',
+  '半导体': 'Semiconductors',
+  '双上市ADR': 'Dual-Listed ADRs',
+  '中概ADR': 'China ADRs',
+  '日股龙头': 'Japan Leaders',
+  '欧股龙头': 'Europe Leaders',
+  '美股OTC': 'US OTC',
+};
+
+const I18N = {
+  zh: {
+    htmlLang: 'zh-CN',
+    pageTitle: 'Global Stock Logos · 全球上市股票矢量图标库',
+    langSwitchLabel: 'EN',
+    reqBtn: '申请补充 / 反馈',
+    themeTitle: '切换浅色 / 深色主题',
+    loadingNav: '加载中...',
+    navStats: (total, mkts) => `${total} 图标 · ${mkts} 市场`,
+    heroTitle: '全球上市股票矢量图标库',
+    heroSub: '覆盖美股（含 OTC ADR）、A 股、港台、日韩与欧洲 20 个核心市场 · 纯矢量 SVG · 双周自动同步 · 点开即下',
+    searchPh: '搜索股票代码、中文名或英文名 — 如 NVDA、300308、腾讯、台积电、ASML',
+    clearAria: '清空',
+    tryLabel: '试试搜：',
+    quickChips: [
+      { q: 'NVDA', label: '英伟达 NVDA' },
+      { q: '300308', label: '中际旭创 300308' },
+      { q: '腾讯', label: '腾讯' },
+      { q: '2330', label: '台积电 2330' },
+      { q: '茅台', label: '贵州茅台' },
+      { q: 'TCEHY', label: 'TCEHY' },
+      { q: 'ASML', label: 'ASML' },
+      { q: '光模块', label: '光模块' },
+    ],
+    tabs: {
+      featured: '★ 精选高频', all: '全部', us: '美股', china: 'A股', hongkong: '港股',
+      taiwan: '台股', japan: '日股', korea: '韩股', europe: '欧洲', other: '澳新加印',
+    },
+    allSectors: (n) => `全部板块 (${n})`,
+    shapeTitle: '切换图标预览形态',
+    shapeSq: '方形',
+    shapeRd: '圆形',
+    viewTitle: '切换展示视图',
+    viewGrid: '网格',
+    viewTable: '表格',
+    loadingIdx: '正在加载图标索引...',
+    loadFailed: '索引加载失败，请刷新页面重试。',
+    updatedAt: (d) => `最近同步：${d}`,
+    curatedBadge: '精修',
+    curatedLocked: '精修锁定',
+    cardDlTitle: '直接下载',
+    cardCopyTitle: '复制 Raw 链接',
+    prevSq: '原版方形',
+    prevRd: '圆形裁切预览',
+    prevRdShort: '圆形裁切',
+    tableHeaders: ['序号', '预览（方 / 圆）', '代码', '中文名', '英文名', '市场 / 板块', '操作'],
+    rowDl: '下载',
+    rowCopy: '复制链接',
+    rowFb: '反馈',
+    noResultInfo: (q) => q ? `未找到与 <b>${q}</b> 匹配的图标` : '当前分类暂无数据',
+    emptyTitle: (q) => q ? `暂未收录「${q}」` : '暂无结果',
+    emptyDesc: (q) => q
+      ? '如果是刚上市的新股或冷门标的，可以直接点下方按钮去 GitHub 仓库提 Issue 申请补充，支持贴官方 SVG 链接。'
+      : '试试切换其他市场或清空筛选条件。',
+    emptyReqBtn: (q) => `申请补充「${q || '缺失图标'}」↗`,
+    emptyClearBtn: '清空搜索',
+    searchSummary: (q, total, loaded) => `搜索「<b>${q}</b>」命中 <b>${total}</b> 个${loaded ? '' : '（全库索引加载中...）'}`,
+    listSummary: (total, shown) => `共 <b>${total}</b> 个图标 · 当前显示前 <b>${shown}</b> 个`,
+    loadMore: (rem) => `加载更多（剩余 ${rem} 个）`,
+    repoPathLbl: '仓库路径：',
+    sizeMeasuring: (ext) => `格式：${ext} · 测算体积中...`,
+    sizeKnown: (ext, kb) => `格式：${ext} · 体积：${kb} KB`,
+    sizeOnly: (ext) => `格式：${ext}`,
+    secDl: '直接下载',
+    dlOrig: (ext) => `↓ 下载 ${ext} 原文件`,
+    dlPngSq: '↓ 方形 PNG (512px)',
+    dlPngRd: '↓ 圆形 PNG (512px)',
+    secUrls: '仓库直链与代码片段',
+    copyBtn: '复制',
+    secFb: '发现问题？反馈或申请替换此图标',
+    fbReasons: [
+      { key: 'outdated', label: '图标过时/旧标', value: '图标过时 / 已有新版官方标' },
+      { key: 'blurry', label: '模糊/显示异常', value: '模糊 / 显示异常' },
+      { key: 'crop', label: '圆裁切角/留白不佳', value: '圆形裁切切角 / 留白不佳' },
+      { key: 'wrong', label: '标错公司', value: '公司匹配错误' },
+      { key: 'takedown', label: '版权/撤下申请', value: '版权 / 商标移除申请' },
+    ],
+    fbNotePh: '可选：写一句修改建议，或贴一个官网 / 维基高清 SVG 链接...',
+    ghIssueBtn: '前往 GitHub 提交 Issue ↗',
+    fbCopyBtn: '复制反馈内容',
+    reqTitle: '申请补充图标 / 提交建议',
+    reqSub: '填写公司代码或名称，一键跳转到 GitHub 仓库提 Issue 记录',
+    reqTickerLbl: '公司代码与名称',
+    reqTickerPh: '例如：NASDAQ:CRWV / 688836.SH 宇树科技',
+    reqNoteLbl: '问题类型或建议（可选）',
+    reqNotePh: '例如：新上市暂未收录；如果手头有官网 / Wikimedia SVG 链接也可以直接贴在这里...',
+    reqCopyBtn: '复制申请内容',
+    footerDisclaimer: '图中公司徽标与商标归各自权利人所有，仅用于图表、研报与产品界面中的公司识别，不代表官方背书或关联。',
+    footerRepo: 'GitHub 仓库',
+    footerIssue: '纠错 / 撤下 / 申请补充',
+    toastCopied: '已复制到剪贴板',
+    toastCopiedRaw: '已复制 GitHub Raw 链接',
+    toastCopiedFb: '已复制反馈内容',
+    toastCopiedReq: '已复制申请文本',
+    toastExported: (name) => `已导出 ${name}`,
+    toastExportErr: 'PNG 导出失败，请直接下载原文件',
+    issueItemTitle: (code, it, reason) => `[图标反馈] ${code}${it.zh ? ' ' + it.zh : ''} - ${reason}`,
+    issueItemBody: (code, it, path, pagesUrl, reason, note) => [
+      '### 图标问题反馈',
+      `- **股票代码**：\`${code}\``,
+      `- **中文名称**：${it.zh || '（无）'}`,
+      `- **英文名称**：${it.en || '（无）'}`,
+      `- **仓库路径**：\`${path}\``,
+      `- **当前预览**：![${it.symbol}](${pagesUrl})`,
+      `- **问题类型**：${reason}`,
+      `- **补充说明 / 官方标链接**：${note || '（无）'}`,
+    ].join('\n'),
+    issueReqTitle: (t) => `[申请补充图标] ${t}`,
+    issueReqBody: (t, note) => [
+      '### 申请补充 / 反馈图标',
+      `- **目标公司 / 代码**：${t}`,
+      `- **补充说明 / 官方 SVG 链接**：${note}`,
+    ].join('\n'),
+    issueFallbackTicker: '（请填写公司代码/名称）',
+    issueNone: '（无）',
+  },
+  en: {
+    htmlLang: 'en',
+    pageTitle: 'Global Stock Logos · Vector SVG Stock Logo Catalog',
+    langSwitchLabel: '中文',
+    reqBtn: 'Request / Feedback',
+    themeTitle: 'Toggle light / dark theme',
+    loadingNav: 'Loading...',
+    navStats: (total, mkts) => `${total} Logos · ${mkts} Markets`,
+    heroTitle: 'Global Stock Vector Logos',
+    heroSub: '36,800+ clean SVG stock logos across 20 major markets (US & OTC ADRs, APAC, Europe) · Biweekly auto-sync · Instant download',
+    searchPh: 'Search ticker or company — e.g. NVDA, 300308, Tencent, TSMC, ASML',
+    clearAria: 'Clear search',
+    tryLabel: 'Try:',
+    quickChips: [
+      { q: 'NVDA', label: 'NVDA' },
+      { q: 'AAPL', label: 'Apple' },
+      { q: '2330', label: 'TSMC 2330' },
+      { q: 'Tencent', label: 'Tencent' },
+      { q: '300308', label: 'Innolight 300308' },
+      { q: 'TCEHY', label: 'TCEHY' },
+      { q: 'ASML', label: 'ASML' },
+      { q: 'Optics', label: 'Optics' },
+    ],
+    tabs: {
+      featured: '★ Featured', all: 'All', us: 'US', china: 'China', hongkong: 'HK',
+      taiwan: 'Taiwan', japan: 'Japan', korea: 'Korea', europe: 'Europe', other: 'APAC & CA',
+    },
+    allSectors: (n) => `All Sectors (${n})`,
+    shapeTitle: 'Switch preview shape',
+    shapeSq: 'Square',
+    shapeRd: 'Circle',
+    viewTitle: 'Switch layout',
+    viewGrid: 'Grid',
+    viewTable: 'Table',
+    loadingIdx: 'Loading logo catalog...',
+    loadFailed: 'Failed to load catalog index. Please refresh and try again.',
+    updatedAt: (d) => `Last synced: ${d}`,
+    curatedBadge: 'Curated',
+    curatedLocked: 'Curated Lock',
+    cardDlTitle: 'Download original',
+    cardCopyTitle: 'Copy GitHub Raw URL',
+    prevSq: 'Original Square',
+    prevRd: 'Circle Cropped',
+    prevRdShort: 'Circle Cropped',
+    tableHeaders: ['#', 'Preview (Sq / Rd)', 'Ticker', 'Chinese Name', 'English Name', 'Market / Sector', 'Actions'],
+    rowDl: 'Download',
+    rowCopy: 'Copy URL',
+    rowFb: 'Report',
+    noResultInfo: (q) => q ? `No logos matched <b>${q}</b>` : 'No logos in this view',
+    emptyTitle: (q) => q ? `No logo found for "${q}"` : 'No results',
+    emptyDesc: (q) => q
+      ? 'If this is a recent IPO or missing ticker, open a pre-filled GitHub Issue below to request adding it (official SVG links welcome).'
+      : 'Try switching markets or clearing filters.',
+    emptyReqBtn: (q) => `Request "${q || 'Missing Logo'}" ↗`,
+    emptyClearBtn: 'Clear Search',
+    searchSummary: (q, total, loaded) => `<b>${total}</b> results for "<b>${q}</b>"${loaded ? '' : ' (loading full catalog...)'}`,
+    listSummary: (total, shown) => `<b>${total}</b> logos · Showing <b>${shown}</b>`,
+    loadMore: (rem) => `Load More (${rem} remaining)`,
+    repoPathLbl: 'Repo path: ',
+    sizeMeasuring: (ext) => `Format: ${ext} · Measuring...`,
+    sizeKnown: (ext, kb) => `Format: ${ext} · Size: ${kb} KB`,
+    sizeOnly: (ext) => `Format: ${ext}`,
+    secDl: 'Direct Download',
+    dlOrig: (ext) => `↓ Download ${ext}`,
+    dlPngSq: '↓ Square PNG (512px)',
+    dlPngRd: '↓ Circle PNG (512px)',
+    secUrls: 'Direct URLs & HTML Snippet',
+    copyBtn: 'Copy',
+    secFb: 'Spot an issue? Report or request a replacement',
+    fbReasons: [
+      { key: 'outdated', label: 'Outdated', value: 'Outdated logo / newer official brand mark available' },
+      { key: 'blurry', label: 'Blurry / Broken', value: 'Blurry or rendering issue' },
+      { key: 'crop', label: 'Circle Crop Issue', value: 'Circle crop clipping or padding issue' },
+      { key: 'wrong', label: 'Wrong Company', value: 'Matched wrong company' },
+      { key: 'takedown', label: 'Removal Request', value: 'Copyright or trademark removal request' },
+    ],
+    fbNotePh: 'Optional: add details or paste an official / Wikimedia SVG URL...',
+    ghIssueBtn: 'Open GitHub Issue ↗',
+    fbCopyBtn: 'Copy Feedback',
+    reqTitle: 'Request Missing Logo / Feedback',
+    reqSub: 'Enter a ticker or company name to open a pre-filled GitHub Issue',
+    reqTickerLbl: 'Ticker & Company Name',
+    reqTickerPh: 'e.g. NASDAQ:CRWV / 688836.SH Unitree Robotics',
+    reqNoteLbl: 'Details or Official SVG URL (optional)',
+    reqNotePh: 'e.g. Recent IPO not yet indexed; feel free to include an official / Wikimedia SVG link...',
+    reqCopyBtn: 'Copy Request',
+    footerDisclaimer: 'All logos and brand marks belong to their respective owners and are provided strictly for company identification in charts, research, and UIs. No endorsement or affiliation is implied.',
+    footerRepo: 'GitHub Repo',
+    footerIssue: 'Report / Removal / Request Logo',
+    toastCopied: 'Copied to clipboard',
+    toastCopiedRaw: 'Copied GitHub Raw URL',
+    toastCopiedFb: 'Feedback copied',
+    toastCopiedReq: 'Request copied',
+    toastExported: (name) => `Exported ${name}`,
+    toastExportErr: 'PNG export failed — please download the original SVG',
+    issueItemTitle: (code, it, reason) => `[Logo Feedback] ${code}${it.en ? ' ' + it.en : ''} - ${reason}`,
+    issueItemBody: (code, it, path, pagesUrl, reason, note) => [
+      '### Logo Issue Report',
+      `- **Ticker**: \`${code}\``,
+      `- **English Name**: ${it.en || '(none)'}`,
+      `- **Chinese Name**: ${it.zh || '(none)'}`,
+      `- **Repo Path**: \`${path}\``,
+      `- **Current Preview**: ![${it.symbol}](${pagesUrl})`,
+      `- **Issue Type**: ${reason}`,
+      `- **Notes / Official SVG URL**: ${note || '(none)'}`,
+    ].join('\n'),
+    issueReqTitle: (t) => `[Logo Request] ${t}`,
+    issueReqBody: (t, note) => [
+      '### Missing Logo Request / Feedback',
+      `- **Target Ticker / Company**: ${t}`,
+      `- **Notes / Official SVG URL**: ${note}`,
+    ].join('\n'),
+    issueFallbackTicker: '(enter ticker or company name)',
+    issueNone: '(none)',
+  },
+};
+
+function detectInitialLang() {
+  const param = new URLSearchParams(location.search).get('lang');
+  if (param === 'en' || param === 'zh') return param;
+  const saved = localStorage.getItem('gsl_lang');
+  if (saved === 'en' || saved === 'zh') return saved;
+  return 'zh';
+}
+
+let lang = detectInitialLang();
 let meta = null;
 let featuredItems = [];
 let allItems = [];
@@ -771,7 +1075,7 @@ let shapeMode = 'square';
 let currentList = [];
 let renderedCount = 0;
 let activeItem = null;
-let fbReason = '图标过时 / 已有新版官方标';
+let fbReasonKey = 'outdated';
 
 const $search = document.getElementById('search');
 const $clearQ = document.getElementById('btn-clear-q');
@@ -783,8 +1087,34 @@ const $loadWrap = document.getElementById('load-more-wrap');
 const $loadBtn = document.getElementById('btn-load-more');
 const $toast = document.getElementById('toast');
 
+function t() { return I18N[lang]; }
+
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function layerLabel(layer) {
+  if (!layer) return '';
+  return lang === 'en' ? (LAYER_EN[layer] || layer) : layer;
+}
+
+function catToEn(cat) {
+  if (!cat) return '';
+  const parts = cat.split('·').map(s => s.trim());
+  const l = LAYER_EN[parts[0]] || parts[0];
+  if (parts.length === 1) return l;
+  const sub = SUBCAT_EN[parts[1]] || parts[1];
+  return `${l} · ${sub}`;
+}
+
+function catLabel(cat) {
+  if (!cat) return '';
+  return lang === 'en' ? catToEn(cat) : cat;
+}
+
+function currentFbReasonValue() {
+  const list = t().fbReasons;
+  return (list.find(r => r.key === fbReasonKey) || list[0]).value;
 }
 
 let toastTimer;
@@ -795,10 +1125,11 @@ function showToast(msg) {
   toastTimer = setTimeout(() => $toast.classList.remove('show'), 2200);
 }
 
-async function copyText(txt, okMsg = '已复制到剪贴板') {
+async function copyText(txt, okMsg) {
+  const msg = okMsg || t().toastCopied;
   try {
     await navigator.clipboard.writeText(txt);
-    showToast(okMsg);
+    showToast(msg);
   } catch {
     const ta = document.createElement('textarea');
     ta.value = txt;
@@ -806,7 +1137,7 @@ async function copyText(txt, okMsg = '已复制到剪贴板') {
     ta.select();
     document.execCommand('copy');
     ta.remove();
-    showToast(okMsg);
+    showToast(msg);
   }
 }
 
@@ -820,9 +1151,118 @@ function stdCode(it) {
 }
 
 function mktLabel(it) {
-  if (it.market === 'us' && it.exchange === 'OTC') return '美股OTC';
-  return MKT_ZH[it.market] || it.market.toUpperCase();
+  const dict = MKT_LABELS[lang];
+  if (it.market === 'us' && it.exchange === 'OTC') return dict.us_otc;
+  return dict[it.market] || it.market.toUpperCase();
 }
+
+function populateSectorOptions() {
+  const layers = [...new Set(featuredItems.map(it => it.layer).filter(Boolean))];
+  const prev = sector;
+  $sector.innerHTML = `<option value="">${esc(t().allSectors(layers.length))}</option>` +
+    layers.map(l => `<option value="${esc(l)}">${esc(layerLabel(l))}</option>`).join('');
+  $sector.value = prev;
+}
+
+function renderFbChips() {
+  const box = document.getElementById('fb-chips');
+  box.innerHTML = t().fbReasons.map(r =>
+    `<button type="button" class="fb-chip${r.key === fbReasonKey ? ' active' : ''}" data-key="${r.key}">${esc(r.label)}</button>`
+  ).join('');
+}
+
+function renderQuickChips() {
+  const box = document.getElementById('quick-chips');
+  box.innerHTML = `<span class="quick-label">${esc(t().tryLabel)}</span>` +
+    t().quickChips.map(c => `<button type="button" class="chip" data-q="${esc(c.q)}">${esc(c.label)}</button>`).join('');
+}
+
+function applyLanguage() {
+  const L = t();
+  document.documentElement.lang = L.htmlLang;
+  document.title = L.pageTitle;
+  document.getElementById('btn-lang').textContent = L.langSwitchLabel;
+  document.getElementById('lbl-req-btn').textContent = L.reqBtn;
+  document.getElementById('btn-theme').title = L.themeTitle;
+  document.getElementById('nav-gh-link').href = lang === 'en'
+    ? `https://github.com/${REPO}/blob/main/README.en.md`
+    : `https://github.com/${REPO}`;
+  document.getElementById('hero-title').textContent = L.heroTitle;
+  document.getElementById('hero-sub').textContent = L.heroSub;
+  $search.placeholder = L.searchPh;
+  $clearQ.setAttribute('aria-label', L.clearAria);
+
+  renderQuickChips();
+
+  document.querySelectorAll('#market-tabs .tab').forEach(btn => {
+    const lbl = btn.querySelector('.tab-lbl');
+    if (lbl && L.tabs[btn.dataset.scope]) lbl.textContent = L.tabs[btn.dataset.scope];
+  });
+
+  document.getElementById('seg-shape').title = L.shapeTitle;
+  document.getElementById('lbl-shape-sq').textContent = L.shapeSq;
+  document.getElementById('lbl-shape-rd').textContent = L.shapeRd;
+  document.getElementById('seg-view').title = L.viewTitle;
+  document.getElementById('lbl-view-grid').textContent = L.viewGrid;
+  document.getElementById('lbl-view-table').textContent = L.viewTable;
+
+  if (meta) {
+    document.getElementById('nav-stats').textContent = L.navStats(meta.total.toLocaleString(), meta.marketsCount);
+    $updatedInfo.textContent = L.updatedAt(meta.updatedAt);
+  } else {
+    document.getElementById('nav-stats').textContent = L.loadingNav;
+    $resultInfo.textContent = L.loadingIdx;
+  }
+
+  if (featuredItems.length) populateSectorOptions();
+
+  // Detail modal static labels
+  document.getElementById('lbl-prev-sq').textContent = L.prevSq;
+  document.getElementById('lbl-prev-rd').textContent = L.prevRd;
+  document.getElementById('lbl-repo-path').textContent = L.repoPathLbl;
+  document.getElementById('lbl-sec-dl').textContent = L.secDl;
+  document.getElementById('m-dl-png-sq').textContent = L.dlPngSq;
+  document.getElementById('m-dl-png-rd').textContent = L.dlPngRd;
+  document.getElementById('lbl-sec-urls').textContent = L.secUrls;
+  document.querySelectorAll('.copy-mini').forEach(b => b.textContent = L.copyBtn);
+  document.getElementById('lbl-sec-fb').textContent = L.secFb;
+  renderFbChips();
+  document.getElementById('fb-note').placeholder = L.fbNotePh;
+  document.getElementById('fb-gh-link').textContent = L.ghIssueBtn;
+  document.getElementById('fb-copy-btn').textContent = L.fbCopyBtn;
+
+  // Request modal labels
+  document.getElementById('lbl-req-title').textContent = L.reqTitle;
+  document.getElementById('lbl-req-sub').textContent = L.reqSub;
+  document.getElementById('lbl-req-ticker').textContent = L.reqTickerLbl;
+  document.getElementById('req-ticker').placeholder = L.reqTickerPh;
+  document.getElementById('lbl-req-note').textContent = L.reqNoteLbl;
+  document.getElementById('req-note').placeholder = L.reqNotePh;
+  document.getElementById('req-gh-link').textContent = L.ghIssueBtn;
+  document.getElementById('req-copy-btn').textContent = L.reqCopyBtn;
+
+  // Footer
+  document.getElementById('footer-disclaimer').textContent = L.footerDisclaimer;
+  document.getElementById('footer-repo').textContent = L.footerRepo;
+  document.getElementById('footer-repo').href = lang === 'en'
+    ? `https://github.com/${REPO}/blob/main/README.en.md`
+    : `https://github.com/${REPO}`;
+  document.getElementById('footer-issue').textContent = L.footerIssue;
+
+  if (featuredItems.length) render(true);
+  if (activeItem && $detailModal.classList.contains('open')) openDetail(activeItem, false);
+  if ($reqModal.classList.contains('open')) syncReqUrl();
+}
+
+document.getElementById('btn-lang').addEventListener('click', () => {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  localStorage.setItem('gsl_lang', lang);
+  const url = new URL(location.href);
+  if (lang === 'en') url.searchParams.set('lang', 'en');
+  else url.searchParams.delete('lang');
+  history.replaceState(null, '', url);
+  applyLanguage();
+});
 
 // Theme toggle
 const savedTheme = localStorage.getItem('gsl_theme');
@@ -865,6 +1305,7 @@ function computeList() {
     const zhL = (it.zh || '').toLowerCase();
     const enL = (it.en || '').toLowerCase();
     const catL = (it.category || '').toLowerCase();
+    const catEnL = (it.categoryEn || '').toLowerCase();
 
     let score = 0;
     if (symL === q || codeL === q) score = 1000;
@@ -873,7 +1314,7 @@ function computeList() {
     else if (zhL.includes(q)) score = 600;
     else if (enL.startsWith(q)) score = 500;
     else if (enL.includes(q)) score = 350;
-    else if (catL.includes(q)) score = 300;
+    else if (catL.includes(q) || catEnL.includes(q)) score = 300;
     else if (codeL.includes(q)) score = 250;
     else continue;
 
@@ -892,21 +1333,24 @@ function matchScope(it, sc) {
 }
 
 function cardHtml(it, idx) {
+  const L = t();
   const path = logoRelPath(it);
   const rawUrl = RAW_BASE + path;
-  const primary = it.zh || it.en || it.symbol;
-  const secondary = it.zh ? (it.en || '') : (it.category || '');
-  const badgeRight = it.curated ? '<span class="cur-dot">精修</span>' : '';
+  const primary = lang === 'en' ? (it.en || it.zh || it.symbol) : (it.zh || it.en || it.symbol);
+  const secondary = lang === 'en'
+    ? ((it.zh && it.zh !== it.en) ? it.zh : catLabel(it.category))
+    : (it.zh ? (it.en || '') : catLabel(it.category));
+  const badgeRight = it.curated ? `<span class="cur-dot">${esc(L.curatedBadge)}</span>` : '';
   return `<article class="card" data-idx="${idx}">
     <div class="card-top">
       <span class="mkt-pill">${esc(mktLabel(it))}</span>
       ${badgeRight}
     </div>
     <div class="card-quick">
-      <a class="qbtn" href="${esc(path)}" download="${esc(it.symbol + '.' + (it.ext || 'svg'))}" title="直接下载" onclick="event.stopPropagation()">
+      <a class="qbtn" href="${esc(path)}" download="${esc(it.symbol + '.' + (it.ext || 'svg'))}" title="${esc(L.cardDlTitle)}" onclick="event.stopPropagation()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg>
       </a>
-      <button type="button" class="qbtn" data-copy-url="${esc(rawUrl)}" title="复制 Raw 链接">
+      <button type="button" class="qbtn" data-copy-url="${esc(rawUrl)}" title="${esc(L.cardCopyTitle)}">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       </button>
     </div>
@@ -925,32 +1369,35 @@ function cardHtml(it, idx) {
 }
 
 function tableRowHtml(it, idx) {
+  const L = t();
   const path = logoRelPath(it);
   const no = it.featuredId ? `#${String(it.featuredId).padStart(3, '0')}` : `${idx + 1}`;
   const rawUrl = RAW_BASE + path;
+  const cat = catLabel(it.category);
   return `<tr data-idx="${idx}">
     <td class="t-no">${no}</td>
     <td class="t-prev">
       <div class="t-pair">
-        <span class="t-sq" title="原版方形"><img loading="lazy" src="${esc(path)}" alt="${esc(it.symbol)}"></span>
-        <span class="t-rd" title="圆形裁切"><img loading="lazy" src="${esc(path)}" alt=""></span>
+        <span class="t-sq" title="${esc(L.prevSq)}"><img loading="lazy" src="${esc(path)}" alt="${esc(it.symbol)}"></span>
+        <span class="t-rd" title="${esc(L.prevRdShort)}"><img loading="lazy" src="${esc(path)}" alt=""></span>
       </div>
     </td>
     <td class="t-code">${esc(stdCode(it))}</td>
     <td class="t-zh">${esc(it.zh || '—')}</td>
     <td class="t-en" title="${esc(it.en || '')}">${esc(it.en || '—')}</td>
-    <td><span class="mkt-pill">${esc(mktLabel(it))}</span>${it.category ? ' <span style="font-size:11.5px;color:var(--muted)">' + esc(it.category) + '</span>' : ''}</td>
+    <td><span class="mkt-pill">${esc(mktLabel(it))}</span>${cat ? ' <span style="font-size:11.5px;color:var(--muted)">' + esc(cat) + '</span>' : ''}</td>
     <td>
       <div class="t-acts" onclick="event.stopPropagation()">
-        <a class="t-btn" href="${esc(path)}" download="${esc(it.symbol + '.' + (it.ext || 'svg'))}">下载</a>
-        <button type="button" class="t-btn" data-copy-url="${esc(rawUrl)}">复制链接</button>
-        <button type="button" class="t-btn" data-open-fb="${idx}">反馈</button>
+        <a class="t-btn" href="${esc(path)}" download="${esc(it.symbol + '.' + (it.ext || 'svg'))}">${esc(L.rowDl)}</a>
+        <button type="button" class="t-btn" data-copy-url="${esc(rawUrl)}">${esc(L.rowCopy)}</button>
+        <button type="button" class="t-btn" data-open-fb="${idx}">${esc(L.rowFb)}</button>
       </div>
     </td>
   </tr>`;
 }
 
 function render(reset = true) {
+  const L = t();
   if (reset) {
     currentList = computeList();
     renderedCount = 0;
@@ -962,15 +1409,13 @@ function render(reset = true) {
   const total = currentList.length;
   if (!total) {
     const qEsc = esc(query.trim());
-    $resultInfo.innerHTML = query.trim()
-      ? `未找到与 <b>${qEsc}</b> 匹配的图标`
-      : `当前分类暂无数据`;
+    $resultInfo.innerHTML = L.noResultInfo(qEsc);
     $content.innerHTML = `<div class="empty">
-      <h3>${query.trim() ? `暂未收录「${qEsc}」` : '暂无结果'}</h3>
-      <p>${query.trim() ? '如果是刚上市的新股或冷门标的，可以直接点下方按钮去 GitHub 仓库提 Issue 申请补充，支持贴官方 SVG 链接。' : '试试切换其他市场或清空筛选条件。'}</p>
+      <h3>${L.emptyTitle(qEsc)}</h3>
+      <p>${L.emptyDesc(qEsc)}</p>
       <div class="empty-acts">
-        <button type="button" class="btn primary" id="empty-req-btn">申请补充「${qEsc || '缺失图标'}」↗</button>
-        ${query.trim() ? '<button type="button" class="btn" id="empty-clear-btn">清空搜索</button>' : ''}
+        <button type="button" class="btn primary" id="empty-req-btn">${L.emptyReqBtn(qEsc)}</button>
+        ${query.trim() ? `<button type="button" class="btn" id="empty-clear-btn">${esc(L.emptyClearBtn)}</button>` : ''}
       </div>
     </div>`;
     $loadWrap.style.display = 'none';
@@ -990,8 +1435,9 @@ function render(reset = true) {
     }
   } else {
     if (reset) {
+      const ths = L.tableHeaders.map(h => `<th>${esc(h)}</th>`).join('');
       $content.innerHTML = `<div class="table-card"><table>
-        <thead><tr><th>序号</th><th>预览（方 / 圆）</th><th>代码</th><th>中文名</th><th>英文名</th><th>市场 / 板块</th><th>操作</th></tr></thead>
+        <thead><tr>${ths}</tr></thead>
         <tbody id="tbody-el">${slice.map((it, i) => tableRowHtml(it, i)).join('')}</tbody>
       </table></div>`;
     } else {
@@ -1000,14 +1446,13 @@ function render(reset = true) {
   }
 
   renderedCount = nextEnd;
-  const scopeDesc = query.trim()
-    ? `搜索「<b>${esc(query.trim())}</b>」命中 <b>${total.toLocaleString()}</b> 个${allLoaded ? '' : '（全库索引加载中...）'}`
-    : `共 <b>${total.toLocaleString()}</b> 个图标 · 当前显示前 <b>${renderedCount.toLocaleString()}</b> 个`;
-  $resultInfo.innerHTML = scopeDesc;
+  $resultInfo.innerHTML = query.trim()
+    ? L.searchSummary(esc(query.trim()), total.toLocaleString(), allLoaded)
+    : L.listSummary(total.toLocaleString(), renderedCount.toLocaleString());
 
   if (renderedCount < total) {
     $loadWrap.style.display = 'block';
-    $loadBtn.textContent = `加载更多（剩余 ${(total - renderedCount).toLocaleString()} 个）`;
+    $loadBtn.textContent = L.loadMore((total - renderedCount).toLocaleString());
   } else {
     $loadWrap.style.display = 'none';
   }
@@ -1019,21 +1464,14 @@ const $fbNote = document.getElementById('fb-note');
 const $fbGhLink = document.getElementById('fb-gh-link');
 
 function buildItemFeedback(it) {
+  const L = t();
   const code = stdCode(it);
   const path = logoRelPath(it);
   const pagesUrl = PAGES_BASE + path;
   const note = $fbNote.value.trim();
-  const title = `[图标反馈] ${code}${it.zh ? ' ' + it.zh : ''} - ${fbReason}`;
-  const body = [
-    `### 图标问题反馈`,
-    `- **股票代码**：\`${code}\``,
-    `- **中文名称**：${it.zh || '（无）'}`,
-    `- **英文名称**：${it.en || '（无）'}`,
-    `- **仓库路径**：\`${path}\``,
-    `- **当前预览**：![${it.symbol}](${pagesUrl})`,
-    `- **问题类型**：${fbReason}`,
-    `- **补充说明 / 官方标链接**：${note || '（无）'}`,
-  ].join('\n');
+  const reason = currentFbReasonValue();
+  const title = L.issueItemTitle(code, it, reason);
+  const body = L.issueItemBody(code, it, path, pagesUrl, reason, note);
   const ghUrl = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
   return { title, body, ghUrl };
 }
@@ -1044,6 +1482,7 @@ function syncItemFeedbackUrl() {
 }
 
 function openDetail(it, focusFeedback = false) {
+  const L = t();
   activeItem = it;
   const path = logoRelPath(it);
   const rawUrl = RAW_BASE + path;
@@ -1051,32 +1490,37 @@ function openDetail(it, focusFeedback = false) {
   const code = stdCode(it);
   const ext = (it.ext || 'svg').toUpperCase();
 
-  document.getElementById('m-title').textContent = it.zh
-    ? `${it.zh} · ${it.symbol}`
-    : (it.en ? `${it.en} · ${it.symbol}` : it.symbol);
+  const mainTitle = lang === 'en'
+    ? (it.en ? `${it.en} · ${it.symbol}` : (it.zh ? `${it.zh} · ${it.symbol}` : it.symbol))
+    : (it.zh ? `${it.zh} · ${it.symbol}` : (it.en ? `${it.en} · ${it.symbol}` : it.symbol));
+  const altName = lang === 'en'
+    ? (it.zh && it.zh !== it.en ? it.zh : '')
+    : (it.zh && it.en && it.en !== it.zh ? it.en : '');
+
+  document.getElementById('m-title').textContent = mainTitle;
   document.getElementById('m-sub').innerHTML = [
     `<span><code>${esc(code)}</code></span>`,
-    (it.zh && it.en && it.en !== it.zh) ? `<span>· ${esc(it.en)}</span>` : '',
+    altName ? `<span>· ${esc(altName)}</span>` : '',
     `<span class="mkt-pill">${esc(mktLabel(it))}</span>`,
-    it.category ? `<span class="mkt-pill">${esc(it.category)}</span>` : '',
-    it.curated ? `<span class="cur-dot">精修锁定</span>` : '',
+    it.category ? `<span class="mkt-pill">${esc(catLabel(it.category))}</span>` : '',
+    it.curated ? `<span class="cur-dot">${esc(L.curatedLocked)}</span>` : '',
   ].filter(Boolean).join('');
 
   document.getElementById('m-img-sq').src = path;
   document.getElementById('m-img-rd').src = path;
   document.getElementById('m-path').textContent = path;
-  document.getElementById('m-size').textContent = `格式：${ext} · 测算体积中...`;
+  document.getElementById('m-size').textContent = L.sizeMeasuring(ext);
 
   const dlOrig = document.getElementById('m-dl-orig');
   dlOrig.href = path;
   dlOrig.download = `${it.symbol}.${it.ext || 'svg'}`;
-  dlOrig.textContent = `↓ 下载 ${ext} 原文件`;
+  dlOrig.textContent = L.dlOrig(ext);
 
   document.getElementById('m-url-raw').value = rawUrl;
   document.getElementById('m-url-pages').value = pagesUrl;
   document.getElementById('m-url-html').value = `<img src="${pagesUrl}" alt="${it.symbol}" width="48" height="48">`;
 
-  $fbNote.value = '';
+  if (!$detailModal.classList.contains('open')) $fbNote.value = '';
   syncItemFeedbackUrl();
   $detailModal.classList.add('open');
 
@@ -1084,10 +1528,10 @@ function openDetail(it, focusFeedback = false) {
   fetch(path, { method: 'HEAD' }).then(r => {
     const len = Number(r.headers.get('content-length') || 0);
     document.getElementById('m-size').textContent = len
-      ? `格式：${ext} · 体积：${(len / 1024).toFixed(1)} KB`
-      : `格式：${ext}`;
+      ? t().sizeKnown(ext, (len / 1024).toFixed(1))
+      : t().sizeOnly(ext);
   }).catch(() => {
-    document.getElementById('m-size').textContent = `格式：${ext}`;
+    document.getElementById('m-size').textContent = t().sizeOnly(ext);
   });
 
   if (focusFeedback) setTimeout(() => $fbNote.focus(), 120);
@@ -1115,9 +1559,9 @@ function exportPng(size, shape) {
     a.download = `${activeItem.symbol}${suffix}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
-    showToast(`已导出 ${a.download}`);
+    showToast(t().toastExported(a.download));
   };
-  img.onerror = () => showToast('PNG 导出失败，请直接下载原文件');
+  img.onerror = () => showToast(t().toastExportErr);
   img.src = path;
 }
 
@@ -1130,21 +1574,21 @@ $detailModal.addEventListener('click', (e) => { if (e.target === $detailModal) $
 document.querySelectorAll('.copy-mini').forEach(btn => {
   btn.addEventListener('click', () => {
     const inp = document.getElementById(btn.dataset.copy);
-    copyText(inp.value, '已复制到剪贴板');
+    copyText(inp.value, t().toastCopied);
   });
 });
 
 document.getElementById('fb-chips').addEventListener('click', (e) => {
   const chip = e.target.closest('.fb-chip');
   if (!chip) return;
-  fbReason = chip.dataset.reason;
+  fbReasonKey = chip.dataset.key;
   document.querySelectorAll('.fb-chip').forEach(c => c.classList.toggle('active', c === chip));
   syncItemFeedbackUrl();
 });
 $fbNote.addEventListener('input', syncItemFeedbackUrl);
 document.getElementById('fb-copy-btn').addEventListener('click', () => {
   if (!activeItem) return;
-  copyText(buildItemFeedback(activeItem).body, '已复制反馈内容');
+  copyText(buildItemFeedback(activeItem).body, t().toastCopiedFb);
 });
 
 // General Request / Missing Logo Modal
@@ -1154,14 +1598,11 @@ const $reqNote = document.getElementById('req-note');
 const $reqGhLink = document.getElementById('req-gh-link');
 
 function buildReqFeedback() {
-  const t = $reqTicker.value.trim() || '（请填写公司代码/名称）';
-  const note = $reqNote.value.trim() || '（无）';
-  const title = `[申请补充图标] ${t}`;
-  const body = [
-    `### 申请补充 / 反馈图标`,
-    `- **目标公司 / 代码**：${t}`,
-    `- **补充说明 / 官方 SVG 链接**：${note}`,
-  ].join('\n');
+  const L = t();
+  const tk = $reqTicker.value.trim() || L.issueFallbackTicker;
+  const note = $reqNote.value.trim() || L.issueNone;
+  const title = L.issueReqTitle(tk);
+  const body = L.issueReqBody(tk, note);
   const ghUrl = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
   return { body, ghUrl };
 }
@@ -1180,14 +1621,14 @@ document.getElementById('req-close').addEventListener('click', () => $reqModal.c
 $reqModal.addEventListener('click', (e) => { if (e.target === $reqModal) $reqModal.classList.remove('open'); });
 $reqTicker.addEventListener('input', syncReqUrl);
 $reqNote.addEventListener('input', syncReqUrl);
-document.getElementById('req-copy-btn').addEventListener('click', () => copyText(buildReqFeedback().body, '已复制申请文本'));
+document.getElementById('req-copy-btn').addEventListener('click', () => copyText(buildReqFeedback().body, t().toastCopiedReq));
 
 // Delegated clicks inside grid/table
 $content.addEventListener('click', (e) => {
   const copyBtn = e.target.closest('[data-copy-url]');
   if (copyBtn) {
     e.stopPropagation();
-    copyText(copyBtn.dataset.copyUrl, '已复制 GitHub Raw 链接');
+    copyText(copyBtn.dataset.copyUrl, t().toastCopiedRaw);
     return;
   }
   const fbBtn = e.target.closest('[data-open-fb]');
@@ -1240,12 +1681,12 @@ $search.addEventListener('input', () => {
 });
 $clearQ.addEventListener('click', () => { $search.value = ''; query = ''; render(true); $search.focus(); });
 
-document.querySelectorAll('.quick-chips .chip').forEach(c => {
-  c.addEventListener('click', () => {
-    $search.value = c.dataset.q;
-    query = c.dataset.q;
-    render(true);
-  });
+document.getElementById('quick-chips').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  $search.value = c.dataset.q;
+  query = c.dataset.q;
+  render(true);
 });
 
 $loadBtn.addEventListener('click', () => render(false));
@@ -1265,6 +1706,9 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Apply initial language before first paint completes
+applyLanguage();
+
 // Boot: load meta + featured immediately for instant paint, then stream catalog.tsv in background
 async function init() {
   try {
@@ -1278,12 +1722,12 @@ async function init() {
       .map(it => {
         const layer = (it.category || '').split('·')[0].trim();
         const exch = (it.code || '').includes(':') ? it.code.split(':')[0] : it.market.toUpperCase();
-        return { ...it, featuredId: it.id, layer, exchange: exch };
+        return { ...it, featuredId: it.id, layer, exchange: exch, categoryEn: catToEn(it.category) };
       });
 
     // Populate header & tab counters
-    document.getElementById('nav-stats').textContent = `${meta.total.toLocaleString()} 图标 · ${meta.marketsCount} 市场`;
-    $updatedInfo.textContent = `最近同步：${meta.updatedAt}`;
+    document.getElementById('nav-stats').textContent = t().navStats(meta.total.toLocaleString(), meta.marketsCount);
+    $updatedInfo.textContent = t().updatedAt(meta.updatedAt);
     document.getElementById('cnt-featured').textContent = featuredItems.length;
     document.getElementById('cnt-all').textContent = meta.total.toLocaleString();
     const c = meta.countsByMarket || {};
@@ -1296,10 +1740,7 @@ async function init() {
     document.getElementById('cnt-europe').textContent = euSum.toLocaleString();
     document.getElementById('cnt-other').textContent = othSum.toLocaleString();
 
-    // Sector filter options
-    const layers = [...new Set(featuredItems.map(it => it.layer).filter(Boolean))];
-    $sector.innerHTML = `<option value="">全部板块 (${layers.length})</option>` + layers.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
-
+    populateSectorOptions();
     render(true);
 
     // Load full 36k catalog.tsv in background
@@ -1324,6 +1765,7 @@ async function init() {
         en: en || feat?.en || '',
         code: feat?.code || `${exchange || market.toUpperCase()}:${symbol}`,
         category: feat?.category || '',
+        categoryEn: feat?.categoryEn || '',
         layer: feat?.layer || '',
         featuredId: feat?.featuredId || null,
         curated: curatedSet.has(k),
@@ -1333,7 +1775,7 @@ async function init() {
     allLoaded = true;
     if (scope !== 'featured' || query.trim()) render(true);
   } catch (err) {
-    $resultInfo.textContent = '索引加载失败，请刷新页面重试。';
+    $resultInfo.textContent = t().loadFailed;
     console.error(err);
   }
 }
