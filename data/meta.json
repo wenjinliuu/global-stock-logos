@@ -1,0 +1,30 @@
+{
+  "repo": "wenjinliuu/global-stock-logos",
+  "updatedAt": "2026-12-05",
+  "total": 36805,
+  "featuredCount": 313,
+  "marketsCount": 20,
+  "countsByMarket": {
+    "australia": 1552,
+    "canada": 610,
+    "china": 5286,
+    "denmark": 133,
+    "finland": 177,
+    "france": 586,
+    "germany": 414,
+    "hongkong": 2652,
+    "in": 947,
+    "italy": 363,
+    "japan": 3872,
+    "korea": 2759,
+    "netherlands": 96,
+    "singapore": 471,
+    "spain": 218,
+    "sweden": 649,
+    "switzerland": 206,
+    "taiwan": 2310,
+    "uk": 1022,
+    "us": 12482
+  },
+  "curated": []
+}

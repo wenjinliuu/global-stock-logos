@@ -1,6 +1,8 @@
 # global-stock-logos
 
-A lean, clean SVG stock logo collection covering **20 major global equity markets** (~36,800+ listed equities, including US main-board + OTC ADRs, Greater China, Japan, South Korea, Europe, Australia, Singapore, Canada, and India), served directly via **GitHub Raw** and **GitHub Pages**.
+A lean, clean SVG stock logo collection and searchable static web showcase covering **20 major global equity markets** (**36,800+ listed equities**, including US main-board + OTC ADRs, Greater China, Japan, South Korea, Europe, Australia, Singapore, Canada, and India), served directly via **GitHub Raw** and **GitHub Pages**.
+
+- **Interactive Web Catalog (Browse / Search / Download SVG & PNG / Report Issues)**: https://wenjinliuu.github.io/global-stock-logos/
 
 ## Direct URLs
 
@@ -11,8 +13,6 @@ https://raw.githubusercontent.com/wenjinliuu/global-stock-logos/main/logos/{mark
 # GitHub Pages (Fastly CDN static URL)
 https://wenjinliuu.github.io/global-stock-logos/logos/{market}/{TICKER}.svg
 ```
-
-- **Logo Visual Audit Table (315 Core Companies)**: https://wenjinliuu.github.io/global-stock-logos/audit.html
 
 Examples:
 - US (`NASDAQ:NVDA`, `OTC:TCEHY`): `logos/us/NVDA.svg`, `logos/us/TCEHY.svg`
@@ -33,17 +33,17 @@ All SVGs have `viewBox` normalized for crisp scaling, deterministic namespaced I
 
 ## Maintenance & Automation
 
-- **Biweekly incremental sync** (`1st` & `15th` of each month): `npm run sync` — scans all 20 markets with per-market minimum-row health assertions (fails loudly instead of silent fake-green), polite multi-source fallback (`LogoAPI.sh` → `FMP`) for main-board gaps, and an independent US SEC EDGAR fallback (`npm run sync:sec`).
+- **Biweekly incremental sync** (`1st` & `15th` of each month): `npm run sync` — scans all 20 markets with per-market minimum-row health assertions (fails loudly instead of silent fake-green), polite multi-source fallback (`LogoAPI.sh` → `FMP`) for main-board gaps, and an independent US official ticker fallback (`npm run sync:sec`: NASDAQ Trader + SEC EDGAR).
 - **Quarterly top-leader rebrand detection** (`Jan/Apr/Jul/Oct 1st`): `npm run refresh:top` — tracks ~1,000 global leaders in compact `top-logoids.json` and updates logos automatically when a brand changes or ticker is reused, while strictly skipping protected marks in `curated.txt`.
 - **On-demand single-ticker add / official URL import**: Trigger `Sync Stock Logos` via GitHub Actions (`workflow_dispatch`) or run locally:
   ```bash
   npm ci
   npm run add -- NASDAQ:CRWV
   npm run add -- NASDAQ:NVDA --url https://upload.wikimedia.org/.../Nvidia.svg  # auto-locks in curated.txt
-  npm run audit:build
+  npm run site:build
   npm run check
   ```
 
 ## Trademarks & Removal
 
-All logos and brand marks belong to their respective owners and are included strictly for company identification in charts, research notes, and editorial visuals. Their inclusion does not imply endorsement or affiliation. Rights holders requesting correction or removal may open a GitHub issue for prompt action.
+All logos and brand marks belong to their respective owners and are included strictly for company identification in charts, research notes, and editorial visuals. Their inclusion does not imply endorsement or affiliation. Rights holders requesting correction or removal may open a GitHub issue (or click "反馈" on any logo in the web catalog) for prompt action.

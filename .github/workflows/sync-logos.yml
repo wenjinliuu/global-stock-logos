@@ -108,8 +108,8 @@ jobs:
         if: steps.cfg.outputs.mode == 'sec-fallback'
         run: node scripts/sync-logos.mjs --source sec
 
-      - name: Rebuild audit table webpage
-        run: npm run audit:build
+      - name: Update static catalog index
+        run: npm run site:build
 
       - name: Validate all SVGs and size budget
         run: npm run check
@@ -118,4 +118,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore(logos): ${{ steps.cfg.outputs.mode }}"
-          file_pattern: "logos curated.txt top-logoids.json audit.html"
+          file_pattern: "logos curated.txt top-logoids.json data"
