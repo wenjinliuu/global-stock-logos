@@ -1,21 +1,21 @@
 # global-stock-logos
 
-A clean, self-maintained SVG logo collection covering **20 major global equity markets** (~34,000+ listed equities, including full US main-board + OTC ADRs, China A-shares, Hong Kong, Taiwan, Japan, South Korea, Europe, Canada, Australia, Singapore, and India).
+A lean, clean SVG stock logo collection covering **20 major global equity markets** (~36,800+ listed equities, including US main-board + OTC ADRs, Greater China, Japan, South Korea, Europe, Australia, Singapore, Canada, and India), served directly via **GitHub Raw** and **GitHub Pages**.
 
 ## Direct URLs
 
-Both official GitHub endpoints work without authentication or API keys:
-
 ```text
-# GitHub Raw (instant on commit)
+# GitHub Raw (instant on commit, recommended for scripts & backend proxies)
 https://raw.githubusercontent.com/wenjinliuu/global-stock-logos/main/logos/{market}/{TICKER}.svg
 
-# GitHub Pages (Fastly CDN, CORS-enabled)
+# GitHub Pages (Fastly CDN static URL)
 https://wenjinliuu.github.io/global-stock-logos/logos/{market}/{TICKER}.svg
 ```
 
+- **Logo Visual Audit Table (315 Core Companies)**: https://wenjinliuu.github.io/global-stock-logos/audit.html
+
 Examples:
-- US (`NASDAQ:NVDA`, `OTC:TCEHY`, `OTC:BYDDY`): `logos/us/NVDA.svg`, `logos/us/TCEHY.svg`
+- US (`NASDAQ:NVDA`, `OTC:TCEHY`): `logos/us/NVDA.svg`, `logos/us/TCEHY.svg`
 - China A-Shares (`SZSE:300308`): `logos/china/300308.svg`
 - Hong Kong (`HKEX:700`, no leading zeros): `logos/hongkong/700.svg`
 - Taiwan (`TWSE:2330`): `logos/taiwan/2330.svg`
@@ -23,24 +23,27 @@ Examples:
 - South Korea (`KRX:005930`): `logos/korea/005930.svg`
 - Netherlands (`EURONEXT:ASML`): `logos/netherlands/ASML.svg`
 
-## Market Coverage
+## Market Coverage (20 Markets)
 
-- **Americas**: `us` (NYSE / NASDAQ / AMEX + OTC, excluding preferred-share duplicates), `canada` (TSX primary)
-- **East Asia & APAC**: `china` (SSE / SZSE / BSE), `hongkong` (HKEX), `taiwan` (TWSE / TPEx), `japan` (TSE primary), `korea` (KRX / KOSDAQ primary), `australia` (ASX primary), `singapore` (SGX primary), `in` (NSE Top 1,000)
-- **Europe (primary domestic listings)**: `uk`, `germany`, `france`, `netherlands`, `switzerland`, `denmark`, `finland`, `sweden`, `italy`, `spain`
+- **United States**: `us` — Full NYSE / NASDAQ / AMEX + OTC ADRs (scanned separately so new IPOs are never truncated; preferred duplicates excluded)
+- **Asia-Pacific**: `china`, `hongkong`, `taiwan`, `japan`, `korea`, `australia`, `singapore` (full main-board) + `in` (NSE Primary Top 1,000)
+- **Europe & Canada**: `uk`, `germany`, `france`, `netherlands`, `switzerland`, `denmark`, `finland`, `sweden`, `italy`, `spain`, `canada` (primary domestic listings, eliminating foreign cross-listing duplicates)
 
-All SVGs are validated for safety (no scripts or event handlers), guaranteed to carry a `viewBox` for clean scaling, and have their internal SVG IDs namespaced for safe inline embedding. Oversized outliers (> 10 KB) are losslessly optimized with SVGO.
+All SVGs have `viewBox` normalized for crisp scaling, deterministic namespaced IDs for safe multi-logo HTML inlining, and lossless SVGO optimization applied selectively to oversized files (> 20 KB).
 
-## Maintenance
+## Maintenance & Automation
 
-- **Automated biweekly sync**: GitHub Actions runs on the **1st and 15th** of each month (`scripts/sync-logos.mjs`) to incrementally add newly listed companies without rewriting existing files.
-- **Manual single-ticker add/update**: Trigger `Sync Stock Logos` via Actions (`workflow_dispatch`) with a ticker (e.g. `us:CRWV`, `SZSE:300308`, `0700.HK`), or run locally:
+- **Biweekly incremental sync** (`1st` & `15th` of each month): `npm run sync` — scans all 20 markets with per-market minimum-row health assertions (fails loudly instead of silent fake-green), polite multi-source fallback (`LogoAPI.sh` → `FMP`) for main-board gaps, and an independent US SEC EDGAR fallback (`npm run sync:sec`).
+- **Quarterly top-leader rebrand detection** (`Jan/Apr/Jul/Oct 1st`): `npm run refresh:top` — tracks ~1,000 global leaders in compact `top-logoids.json` and updates logos automatically when a brand changes or ticker is reused, while strictly skipping protected marks in `curated.txt`.
+- **On-demand single-ticker add / official URL import**: Trigger `Sync Stock Logos` via GitHub Actions (`workflow_dispatch`) or run locally:
   ```bash
   npm ci
-  npm run add -- NASDAQ:CRWV --force
+  npm run add -- NASDAQ:CRWV
+  npm run add -- NASDAQ:NVDA --url https://upload.wikimedia.org/.../Nvidia.svg  # auto-locks in curated.txt
+  npm run audit:build
   npm run check
   ```
 
 ## Trademarks & Removal
 
-All logos and brand marks belong to their respective owners and are used strictly for company identification in charts, research notes, and editorial visuals. Their inclusion does not imply endorsement or affiliation. Rights holders requesting correction or removal may open a GitHub issue for prompt action.
+All logos and brand marks belong to their respective owners and are included strictly for company identification in charts, research notes, and editorial visuals. Their inclusion does not imply endorsement or affiliation. Rights holders requesting correction or removal may open a GitHub issue for prompt action.

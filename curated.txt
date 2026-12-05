@@ -1,0 +1,2 @@
+# Hand-curated official logos protected from automated sync / refresh overwrites.
+# One relative path under logos/ per line, e.g. us/NVDA.svg

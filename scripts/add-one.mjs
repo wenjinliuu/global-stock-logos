@@ -1,27 +1,48 @@
 /**
- * On-demand single-ticker fetcher with multi-source cascade:
- *   1. TradingView (vector SVG across all 20 markets)
- *   2. LogoAPI.sh  (vector SVG fallback for US / ADRs)
- *   3. FMP         (100x100 PNG fallback when no vector SVG is available)
+ * On-demand single-ticker fetcher & official brand-mark importer.
  *
- * Usage:
- *   node scripts/add-one.mjs NASDAQ:NVDA
- *   node scripts/add-one.mjs us:CRWV --force
- *   node scripts/add-one.mjs 300308.SZ
+ * Modes:
+ *   1. Auto multi-source cascade: TradingView (SVG) -> LogoAPI.sh (US SVG) -> FMP (PNG)
+ *        node scripts/add-one.mjs NASDAQ:CRWV
+ *        node scripts/add-one.mjs NASDAQ:NVDA --force
+ *   2. Direct official URL import (Wikimedia Commons / company press kit SVG or PNG):
+ *        node scripts/add-one.mjs NASDAQ:NVDA --url https://upload.wikimedia.org/.../Nvidia.svg
+ *      Automatically cleans SVG/PNG, overwrites existing file, and adds to curated.txt
+ *      so automated sync/refresh never overwrites it (pass --no-curate to opt out).
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { MARKETS, parseTicker } from './markets.mjs';
-import { UA, cleanSvg, fetchTradingViewSvg } from './svg-utils.mjs';
+import { MARKETS, MARKET_DIRS, parseTicker } from './markets.mjs';
+import { loadCurated, isCurated, addCurated } from './curated.mjs';
+import { UA, fetchTradingViewSvg, fetchLogoApiSvg, fetchFmpPng, fetchDirectUrl } from './svg-utils.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOGOS_DIR = path.join(ROOT, 'logos');
 
+const args = process.argv.slice(2);
+const flagVal = (flag) => {
+  const i = args.indexOf(flag);
+  return i >= 0 && i + 1 < args.length ? args[i + 1] : null;
+};
+const directUrl = flagVal('--url');
+const force = args.includes('--force') || Boolean(directUrl);
+const shouldCurate = Boolean(directUrl) ? !args.includes('--no-curate') : args.includes('--curate');
+const rawTicker = args.find((a, i) => !a.startsWith('--') && (i === 0 || args[i - 1] !== '--url'));
+
+if (!rawTicker) {
+  console.error('Usage: node scripts/add-one.mjs <TICKER> [--force] [--url <SVG/PNG URL>] [--curate|--no-curate]');
+  process.exit(1);
+}
+
 async function lookupTradingView(market, exchange, symbol) {
   const cfg = MARKETS[market];
   if (!cfg) return null;
-  const exList = exchange ? [exchange] : cfg.exchanges || [];
+  const exList = exchange
+    ? [exchange]
+    : market === 'us'
+      ? ['NASDAQ', 'NYSE', 'AMEX', 'OTC']
+      : cfg.exchanges || [];
   const tickers = exList.map((ex) => `${ex}:${symbol}`);
   if (!tickers.length) return null;
   try {
@@ -42,51 +63,8 @@ async function lookupTradingView(market, exchange, symbol) {
   }
 }
 
-async function lookupLogoApi(market, symbol) {
-  if (market !== 'us') return null;
-  try {
-    const res = await fetch(`https://logoapi.sh/ticker/${encodeURIComponent(symbol)}.svg?fallback=404`, {
-      headers: { 'User-Agent': UA },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) return null;
-    const ct = res.headers.get('content-type') || '';
-    if (!ct.includes('svg')) return null;
-    const cleaned = cleanSvg(await res.text());
-    return cleaned ? { data: Buffer.from(cleaned, 'utf8'), ext: 'svg', source: 'logoapi' } : null;
-  } catch {
-    return null;
-  }
-}
-
-async function lookupFmp(yahooTicker) {
-  try {
-    const res = await fetch(`https://images.financialmodelingprep.com/symbol/${encodeURIComponent(yahooTicker)}.png`, {
-      headers: { 'User-Agent': UA },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    // Verify PNG magic bytes and reasonable size (<= 50 KB)
-    if (buf.length < 100 || buf.length > 50 * 1024 || buf.subarray(0, 4).toString('hex') !== '89504e47') {
-      return null;
-    }
-    return { data: buf, ext: 'png', source: 'fmp' };
-  } catch {
-    return null;
-  }
-}
-
-const args = process.argv.slice(2);
-const force = args.includes('--force');
-const rawTicker = args.find((a) => !a.startsWith('--'));
-if (!rawTicker) {
-  console.error('Usage: node scripts/add-one.mjs <TICKER> [--force]  (e.g. NASDAQ:NVDA, us:CRWV, 300308.SZ, 0700.HK)');
-  process.exit(1);
-}
-
 const { market, exchange, symbol, yahooTicker } = parseTicker(rawTicker);
-if (!MARKETS[market] || !symbol) {
+if (!MARKET_DIRS.has(market) || !symbol) {
   console.error(`Unsupported market or invalid ticker: ${rawTicker}`);
   process.exit(1);
 }
@@ -95,26 +73,41 @@ const dir = path.join(LOGOS_DIR, market);
 fs.mkdirSync(dir, { recursive: true });
 const existingSvg = path.join(dir, `${symbol}.svg`);
 const existingPng = path.join(dir, `${symbol}.png`);
+const curated = loadCurated();
 
 if (!force && (fs.existsSync(existingSvg) || fs.existsSync(existingPng))) {
-  console.log(`Already exists: logos/${market}/${symbol} (pass --force to overwrite)`);
+  console.log(`Already exists: logos/${market}/${symbol} (pass --force or --url to overwrite)`);
   process.exit(0);
 }
 
-const hit =
-  (await lookupTradingView(market, exchange, symbol)) ||
-  (await lookupLogoApi(market, symbol)) ||
-  (await lookupFmp(yahooTicker));
+if (!directUrl && isCurated(curated, market, symbol) && !args.includes('--force')) {
+  console.log(`Protected in curated.txt: logos/${market}/${symbol} (pass --force or --url to replace)`);
+  process.exit(0);
+}
+
+let hit;
+if (directUrl) {
+  hit = await fetchDirectUrl(directUrl);
+} else {
+  hit =
+    (await lookupTradingView(market, exchange, symbol)) ||
+    (await fetchLogoApiSvg(market, symbol)) ||
+    (await fetchFmpPng(yahooTicker));
+}
 
 if (!hit) {
   console.error(`Not found across TradingView / LogoAPI / FMP: ${rawTicker} (${market}:${symbol})`);
   process.exit(1);
 }
 
-// Clean opposite extension when replacing
 if (hit.ext === 'svg' && fs.existsSync(existingPng)) fs.unlinkSync(existingPng);
 if (hit.ext === 'png' && fs.existsSync(existingSvg)) fs.unlinkSync(existingSvg);
 
 const outFile = path.join(dir, `${symbol}.${hit.ext}`);
 fs.writeFileSync(outFile, hit.data);
-console.log(`Saved logos/${market}/${symbol}.${hit.ext} (${(hit.data.length / 1024).toFixed(1)} KB, source=${hit.source})`);
+
+if (shouldCurate) {
+  addCurated(market, symbol, hit.ext);
+}
+
+console.log(`Saved logos/${market}/${symbol}.${hit.ext} (${(hit.data.length / 1024).toFixed(1)} KB, source=${hit.source}${shouldCurate ? ', curated=yes' : ''})`);

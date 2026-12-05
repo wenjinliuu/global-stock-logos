@@ -1,15 +1,18 @@
 {
   "name": "global-stock-logos",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
-  "description": "Clean SVG stock logo collection for 20 core global equity markets (GitHub Raw & GitHub Pages).",
+  "description": "Clean SVG stock logo collection for 20 core global equity markets served via GitHub Raw & GitHub Pages.",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "sync": "node scripts/sync-logos.mjs",
+    "sync:sec": "node scripts/sync-logos.mjs --source sec",
+    "refresh:top": "node scripts/refresh-top.mjs",
     "add": "node scripts/add-one.mjs",
+    "audit:build": "node scripts/build-audit.mjs",
     "check": "node scripts/check.mjs"
   },
   "devDependencies": {

@@ -2,20 +2,36 @@ name: Sync Stock Logos
 
 on:
   schedule:
-    # Twice a month: 1st and 15th at 03:00 UTC (11:00 Beijing Time)
+    # Twice a month: 1st and 15th at 03:00 UTC (11:00 Beijing Time) -> incremental new listings
     - cron: '0 3 1,15 * *'
+    # Quarterly: 1st of Jan/Apr/Jul/Oct at 03:30 UTC -> top-leader rebrand / ticker-reuse check
+    - cron: '30 3 1 1,4,7,10 *'
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Run mode'
+        type: choice
+        required: false
+        default: 'sync'
+        options:
+          - sync
+          - add-one
+          - refresh-top
+          - sec-fallback
       ticker:
-        description: 'Optional single ticker to add/update (e.g. us:CRWV, NASDAQ:NVDA, 300308.SZ). Leave blank for full biweekly sync.'
+        description: 'Ticker for add-one mode (e.g. NASDAQ:CRWV, SZSE:300308, 0700.HK)'
+        required: false
+        default: ''
+      url:
+        description: 'Optional official SVG/PNG URL for add-one mode (auto-locks in curated.txt)'
         required: false
         default: ''
       markets:
-        description: 'Optional comma-separated markets (e.g. us,china,hongkong). Ignored when ticker is set.'
+        description: 'Optional comma-separated market keys for sync mode (e.g. us,china,hongkong)'
         required: false
         default: ''
       force:
-        description: 'Overwrite existing logo when ticker is set'
+        description: 'Overwrite existing logo in add-one mode'
         type: boolean
         required: false
         default: false
@@ -43,15 +59,38 @@ jobs:
 
       - run: npm ci
 
-      - name: Add single ticker
-        if: ${{ inputs.ticker != '' }}
+      - name: Determine effective mode
+        id: cfg
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_TICKER: ${{ inputs.ticker }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          if [ -n "$INPUT_TICKER" ]; then
+            echo "mode=add-one" >> "$GITHUB_OUTPUT"
+          elif [ -n "$INPUT_MODE" ]; then
+            echo "mode=$INPUT_MODE" >> "$GITHUB_OUTPUT"
+          elif [ "$CRON" = "30 3 1 1,4,7,10 *" ]; then
+            echo "mode=refresh-top" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=sync" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Add or update single ticker
+        if: steps.cfg.outputs.mode == 'add-one'
         env:
           TICKER: ${{ inputs.ticker }}
+          DIRECT_URL: ${{ inputs.url }}
           FORCE_FLAG: ${{ inputs.force && '--force' || '' }}
-        run: node scripts/add-one.mjs "$TICKER" $FORCE_FLAG
+        run: |
+          if [ -n "$DIRECT_URL" ]; then
+            node scripts/add-one.mjs "$TICKER" --url "$DIRECT_URL"
+          else
+            node scripts/add-one.mjs "$TICKER" $FORCE_FLAG
+          fi
 
-      - name: Biweekly incremental sync
-        if: ${{ inputs.ticker == '' }}
+      - name: Biweekly incremental sync (with health assertions & fallback)
+        if: steps.cfg.outputs.mode == 'sync'
         env:
           MARKETS_ARG: ${{ inputs.markets }}
         run: |
@@ -61,11 +100,22 @@ jobs:
             node scripts/sync-logos.mjs
           fi
 
-      - name: Validate SVGs and size budget
+      - name: Quarterly top-leader rebrand check
+        if: steps.cfg.outputs.mode == 'refresh-top'
+        run: node scripts/refresh-top.mjs
+
+      - name: US SEC EDGAR independent fallback sync
+        if: steps.cfg.outputs.mode == 'sec-fallback'
+        run: node scripts/sync-logos.mjs --source sec
+
+      - name: Rebuild audit table webpage
+        run: npm run audit:build
+
+      - name: Validate all SVGs and size budget
         run: npm run check
 
-      - name: Commit new logos
+      - name: Commit changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "chore(logos): sync new listings"
-          file_pattern: "logos"
+          commit_message: "chore(logos): ${{ steps.cfg.outputs.mode }}"
+          file_pattern: "logos curated.txt top-logoids.json audit.html"
